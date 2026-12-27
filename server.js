@@ -33,6 +33,9 @@ const ADDRESS_RULES = {
   btc: { hint: "a Bitcoin address starting with bc1, 1, or 3", pattern: /^(bc1[a-z0-9]{25,62}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/ },
 };
 
+const DEFAULT_APP_NAME = "Bot";
+const APP_NAME_MAX_LENGTH = 40;
+
 app.use(express.json({ limit: "16kb" }));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -120,6 +123,21 @@ app.get(
   })
 );
 
+app.get(
+  "/api/app-config",
+  asyncRoute(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!pool) return res.json({ appName: DEFAULT_APP_NAME });
+    try {
+      const { rows } = await pool.query("SELECT app_name FROM admin_settings WHERE id = 1");
+      res.json({ appName: rows.length ? rows[0].app_name : DEFAULT_APP_NAME });
+    } catch (err) {
+      console.error("App config error:", err.message);
+      res.json({ appName: DEFAULT_APP_NAME });
+    }
+  })
+);
+
 app.post(
   "/api/admin/login",
   asyncRoute(async (req, res) => {
@@ -159,8 +177,12 @@ app.get(
     const { rows: addresses } = await pool.query(
       "SELECT id, label, network, address FROM crypto_addresses ORDER BY sort_order ASC, id ASC"
     );
-    const { rows: settings } = await pool.query("SELECT updated_at FROM admin_settings WHERE id = 1");
-    res.json({ addresses, codeUpdatedAt: settings[0] ? settings[0].updated_at : null });
+    const { rows: settings } = await pool.query("SELECT app_name, updated_at FROM admin_settings WHERE id = 1");
+    res.json({
+      addresses,
+      appName: settings[0] ? settings[0].app_name : DEFAULT_APP_NAME,
+      codeUpdatedAt: settings[0] ? settings[0].updated_at : null,
+    });
   })
 );
 
@@ -179,6 +201,28 @@ app.put(
     if (!result.rowCount) return res.status(503).json({ error: "Admin access code is not configured." });
     await pool.query("DELETE FROM admin_sessions WHERE token_hash <> $1", [req.adminTokenHash]);
     res.json({ ok: true });
+  })
+);
+
+app.put(
+  "/api/admin/app-name",
+  requireAdmin,
+  asyncRoute(async (req, res) => {
+    const raw = typeof req.body?.appName === "string" ? req.body.appName : "";
+    const appName = raw.trim();
+    if (!appName) return res.status(400).json({ error: "Enter an application name." });
+    if (appName.length > APP_NAME_MAX_LENGTH) {
+      return res.status(400).json({ error: `Application name must be ${APP_NAME_MAX_LENGTH} characters or fewer.` });
+    }
+    if (/[\u0000-\u001f\u007f]/.test(appName)) {
+      return res.status(400).json({ error: "Application name contains unsupported characters." });
+    }
+    const result = await pool.query(
+      "UPDATE admin_settings SET app_name = $1, updated_at = now() WHERE id = 1 RETURNING app_name",
+      [appName]
+    );
+    if (!result.rowCount) return res.status(503).json({ error: "Admin settings are not configured." });
+    res.json({ ok: true, appName: result.rows[0].app_name });
   })
 );
 
