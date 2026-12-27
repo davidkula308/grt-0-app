@@ -15,13 +15,13 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
     .shell { max-width: 448px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; position: relative; }
     header.top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .h-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill-ai { font-size: 10px; font-weight: 800; background: var(--teal-soft); color: var(--teal); padding: 3px 7px; border-radius: 6px; }
+    .h-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pill-ai { flex-shrink: 0; font-size: 10px; font-weight: 800; background: var(--teal-soft); color: var(--teal); padding: 3px 7px; border-radius: 6px; }
     .pill-sync { font-size: 11px; font-weight: 700; background: var(--teal-soft); color: var(--teal); padding: 6px 12px; border-radius: 999px; border: 1px solid #99f6e4; cursor: pointer; }
     .pill-sync.running { background: var(--emerald-soft); color: var(--emerald); border-color: #6ee7b7; }
     .pill-connect { border: none; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #fb923c, #f97316); cursor: pointer; }
     .pill-grade { font-size: 11px; font-weight: 800; background: var(--emerald-soft); color: var(--emerald); padding: 6px 12px; border-radius: 999px; border: 1px solid #a7f3d0; }
-    .icon-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; color: var(--text); flex-shrink: 0; }
     main { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
     .hidden { display: none !important; }
@@ -239,7 +239,9 @@
     .sheet { width: 100%; max-width: 448px; background: #fff; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
 
     /* Settings & Admin Panel */
-    .h-title-btn { border: none; background: transparent; cursor: pointer; padding: 4px 8px 4px 4px; margin-left: -4px; border-radius: 14px; text-align: left; color: var(--text); transition: background 0.15s ease; }
+    .h-title-btn { border: none; background: transparent; cursor: pointer; padding: 4px 8px 4px 4px; margin-left: -4px; border-radius: 14px; text-align: left; color: var(--text); transition: background 0.15s ease; flex: 1 1 auto; min-width: 0; }
+    .h-title-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .h-title-btn:hover { background: #f1f5f9; }
     .h-title-btn:active { transform: scale(0.98); }
     .h-title-ico { width: 26px; height: 26px; border-radius: 9px; background: var(--teal-soft); color: var(--teal); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -561,7 +563,7 @@
             </span>
             <span class="settings-row-txt">
               <span class="settings-row-t">Admin Panel</span>
-              <span class="settings-row-d">Access code &amp; crypto payment addresses</span>
+              <span class="settings-row-d">App name, access code &amp; crypto payment addresses</span>
             </span>
             <span class="settings-chev" aria-hidden="true">&rsaquo;</span>
           </button>
@@ -579,6 +581,17 @@
         </form>
 
         <div class="settings-stack hidden" id="adminPanelView">
+          <div class="adm-card">
+            <div>
+              <div class="adm-card-t">Application Name</div>
+              <div class="adm-card-d">Shown as the main heading of the first screen. It can be anything, including a custom name instead of &ldquo;Bot&rdquo;.</div>
+            </div>
+            <label class="field-lbl" for="appNameInput">App name</label>
+            <input type="text" class="txt-input" id="appNameInput" placeholder="Bot" maxlength="40" autocomplete="off" spellcheck="false" />
+            <div class="adm-msg hidden" id="appNameMsg" role="status"></div>
+            <button type="button" class="save-btn" id="saveAppNameBtn">Save App Name</button>
+          </div>
+
           <div class="adm-card">
             <div>
               <div class="adm-card-t">Admin Access Code</div>
@@ -647,7 +660,8 @@
       brokerId: "exness",
       os: "Android",
       server: "Exness-MT5Real",
-      showServers: false
+      showServers: false,
+      appName: "Bot"
     };
 
     const $ = (id) => document.getElementById(id);
@@ -666,12 +680,16 @@
 
     const GEAR_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
+    const DOWNLOAD_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/></svg>';
+    const APK_URL = "/downloads/grt0-android.apk";
+
     function renderHeader() {
       const h = $("topHeader");
       const gearIco = `<span class="h-title-ico" aria-hidden="true">${GEAR_SVG}</span>`;
       if (state.tab === "Bot") {
-        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}Bot <span class="pill-ai">GRT. 0</span></button><button type="button" class="pill-sync ${state.running ? 'running' : ''}" id="syncPill">${state.running ? '&#9679; RUNNING' : '&#9679; SYNCING'}</button>`;
+        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}<span class="h-title-name">${escapeHtml(state.appName)}</span><span class="pill-ai">GRT. 0</span></button><span class="hdr-actions"><button type="button" class="icon-btn" id="downloadApkBtn" aria-label="Download the Android app" title="Download Android app">${DOWNLOAD_SVG}</button><button type="button" class="pill-sync ${state.running ? 'running' : ''}" id="syncPill">${state.running ? '&#9679; RUNNING' : '&#9679; SYNCING'}</button></span>`;
         $("syncPill").onclick = () => { stampTime(); toast("Synced with bridge"); };
+        $("downloadApkBtn").onclick = downloadAndroidApp;
       } else if (state.tab === "Setups") {
         h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}<span><span style="display:block;">Setups</span><span class="h-sub" style="display:block;">Live Institutional Trade Blotter</span></span></button>`;
       } else if (state.tab === "Stats") {
@@ -1044,6 +1062,36 @@
       } catch (_) {}
     }
 
+    function applyAppName(name) {
+      const clean = typeof name === "string" && name.trim() ? name.trim() : "Bot";
+      state.appName = clean;
+      if (state.tab === "Bot") renderHeader();
+    }
+
+    async function loadAppConfig() {
+      try {
+        const res = await fetch("/api/app-config", { headers: { Accept: "application/json" } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.appName === "string") applyAppName(data.appName);
+      } catch (_) {}
+    }
+
+    function androidFileName() {
+      const slug = (state.appName || "Bot").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return (slug || "Bot") + ".apk";
+    }
+
+    function downloadAndroidApp() {
+      const link = document.createElement("a");
+      link.href = APK_URL;
+      link.download = androidFileName();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast("Downloading " + androidFileName() + "...");
+    }
+
     function setAdminMsg(el, text, kind) {
       const base = el.id === "adminGateError" ? "gate-error" : "adm-msg";
       el.textContent = text || "";
@@ -1110,7 +1158,9 @@
       $("newAdminCode").value = "";
       $("confirmAdminCode").value = "";
       $("adminCodeInput").value = "";
+      $("appNameInput").value = "";
       setAdminMsg($("codeMsg"), "");
+      setAdminMsg($("appNameMsg"), "");
       setAdminMsg($("adminGateError"), "");
       showSettingsView("menu");
     }
@@ -1120,6 +1170,8 @@
       if (res.status === 401) { adminExpired(); return false; }
       if (!res.ok) throw new Error((data && data.error) || "Could not load admin panel.");
       adminState.addresses = data.addresses || [];
+      $("appNameInput").value = data.appName || "Bot";
+      setAdminMsg($("appNameMsg"), "");
       renderAdminAddresses();
       return true;
     }
@@ -1228,6 +1280,46 @@
       }
     }
 
+    async function saveAppName() {
+      const msg = $("appNameMsg");
+      const btn = $("saveAppNameBtn");
+      const input = $("appNameInput");
+      const appName = (input.value || "").trim();
+      setAdminMsg(msg, "");
+      if (!appName) {
+        setAdminMsg(msg, "Enter an application name.", "err");
+        input.focus();
+        return;
+      }
+      if (appName.length > 40) {
+        setAdminMsg(msg, "Application name must be 40 characters or fewer.", "err");
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const { res, data } = await adminRequest("/api/admin/app-name", {
+          method: "PUT",
+          body: JSON.stringify({ appName })
+        });
+        if (res.status === 401) { adminExpired(); return; }
+        if (!res.ok) {
+          setAdminMsg(msg, (data && data.error) || "Could not save application name.", "err");
+          return;
+        }
+        input.value = data.appName;
+        applyAppName(data.appName);
+        setAdminMsg(msg, "Saved. The first screen heading now shows \u201c" + data.appName + "\u201d.", "ok");
+        toast("Application name updated");
+      } catch (_) {
+        setAdminMsg(msg, "Network error. Try again.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save App Name";
+      }
+    }
+
     $("topHeader").addEventListener("click", (e) => {
       if (e.target.closest("[data-open-settings]")) openSettings();
     });
@@ -1283,6 +1375,13 @@
       }
     };
     $("saveAdminCodeBtn").onclick = saveAdminCode;
+    $("saveAppNameBtn").onclick = saveAppName;
+    $("appNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        saveAppName();
+      }
+    });
     $("adminLockBtn").onclick = () => lockAdmin(false);
 
     // Bottom navigation
@@ -1304,6 +1403,7 @@
     renderOS();
     renderServer();
     loadPaymentOptions();
+    loadAppConfig();
   </script>
 </body>
 </html>
