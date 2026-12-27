@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRT. 0 — Active First Page &amp; 128 Brokers</title>
+  <style>
+    :root {
+      --bg: #f3f7fa; --card: #fff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --teal: #0f766e; --teal-b: #0ea5a4; --teal-soft: #e6f7f6;
+      --blue: #2563eb; --blue-soft: #eff6ff; --emerald: #059669; --emerald-soft: #ecfdf5;
+      --rose: #e11d48; --rose-soft: #ffe4e6; --amber-soft: #fef3c7; --amber-txt: #b45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .shell { max-width: 448px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; position: relative; }
+    header.top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .h-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .pill-ai { font-size: 10px; font-weight: 800; background: var(--teal-soft); color: var(--teal); padding: 3px 7px; border-radius: 6px; }
+    .pill-sync { font-size: 11px; font-weight: 700; background: var(--teal-soft); color: var(--teal); padding: 6px 12px; border-radius: 999px; border: 1px solid #99f6e4; cursor: pointer; }
+    .pill-sync.running { background: var(--emerald-soft); color: var(--emerald); border-color: #6ee7b7; }
+    .pill-connect { border: none; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #fb923c, #f97316); cursor: pointer; }
+    .pill-grade { font-size: 11px; font-weight: 800; background: var(--emerald-soft); color: var(--emerald); padding: 6px 12px; border-radius: 999px; border: 1px solid #a7f3d0; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; }
+    main { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .hidden { display: none !important; }
+
+    /* Bot First Page */
+    .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .ring-wrap {
+      width: 196px; height: 196px; margin: 4px auto; border-radius: 999px;
+      background: conic-gradient(var(--teal-b) 0deg 260deg, #cbd5e1 260deg 360deg);
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      transition: background 0.3s ease;
+    }
+    .ring-wrap.running {
+      background: conic-gradient(var(--emerald) 0deg 360deg);
+    }
+    .ring-inner {
+      width: 100%; height: 100%; border-radius: 999px; background: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: default; user-select: none;
+    }
+    /* ONLY the icon button is active/clickable */
+    .play-circle {
+      width: 58px; height: 58px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #0ea5a4, #0284c7); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(14,165,164,0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .play-circle:hover { filter: brightness(1.06); }
+    .play-circle:active { transform: scale(0.92); }
+    .play-circle.running {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 18px rgba(16,185,129,0.38);
+    }
+    .hero-cta { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: 0.04em; pointer-events: none; }
+    .hero-sub { font-size: 12px; color: var(--muted); pointer-events: none; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-outline { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); transition: all 0.15s ease; }
+    .btn-outline:active { transform: scale(0.97); }
+    .btn-outline.teal { border-color: #99f6e4; color: var(--teal); background: #f0fdfa; }
+    .btn-outline.active-amber { border-color: #fcd34d; color: #b45309; background: #fffbeb; }
+
+    .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .m-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
+    .m-lbl { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .m-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .warn-strip { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12px; color: var(--muted); text-align: center; cursor: pointer; font-weight: 600; }
+    .warn-strip:hover { background: #eff6ff; color: var(--blue); border-color: #bfdbfe; }
+
+    /* Bot Config */
+    .acc-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .acc-title { font-size: 16px; font-weight: 800; }
+    .acc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .select-box { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #fff; }
+    .pair-menu { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; max-height: 220px; overflow-y: auto; }
+    .pair-item { width: 100%; border: none; border-bottom: 1px solid var(--border); background: #fff; padding: 10px 12px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .pair-item:last-child { border-bottom: none; }
+    .pair-item.active { background: var(--teal-soft); }
+    .field-lbl { font-size: 12px; font-weight: 700; color: #334155; }
+    .txt-input { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px; outline: none; background: #fff; }
+    .txt-input:focus { border-color: var(--teal-b); }
+    .lot-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .lot-pill { border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lot-pill.active { border-color: var(--teal-b); background: var(--teal-soft); color: var(--teal); }
+    .dir-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dir-btn { border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .dir-btn.active.buy { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .dir-btn.active.sell { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+    .dir-btn.active.auto { border-color: var(--teal-b); background: var(--teal-soft); color: var(--teal); }
+    .save-btn { width: 100%; border: none; border-radius: 14px; padding: 13px; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #0d9488, #0284c7); cursor: pointer; }
+    .bal-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 8px; text-align: center; }
+    .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .perf-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .perf-num { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .empty-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; gap: 12px; align-items: center; }
+
+    /* Account & Brokers */
+    .step-chip { display: inline-flex; background: var(--blue-soft); color: var(--blue); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; width: fit-content; }
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .cat-pill { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; color: var(--muted); }
+    .cat-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .feat-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .feat-btn { border: 1.5px solid var(--border); background: #fff; border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-size: 11px; font-weight: 700; }
+    .feat-btn.active { border-color: var(--blue); background: var(--blue-soft); }
+    .logo-badge { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px; flex-shrink: 0; }
+    .broker-list { border: 1px solid var(--border); border-radius: 14px; max-height: 280px; overflow-y: auto; background: #fff; }
+    .broker-row { width: 100%; border: none; border-bottom: 1px solid var(--border); background: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left; }
+    .broker-row:last-child { border-bottom: none; }
+    .broker-row.active { background: var(--blue-soft); }
+    .b-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .b-name { font-size: 13px; font-weight: 800; color: var(--text); }
+    .b-meta { font-size: 11px; color: var(--muted); }
+    .cat-tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #475569; }
+    .os-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .os-btn { border: 1.5px solid var(--border); background: #fff; border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .os-btn.active { border-color: var(--emerald); background: var(--emerald-soft); }
+    .server-list { border: 1px solid var(--border); border-radius: 14px; max-height: 220px; overflow-y: auto; background: #fff; }
+    .srv-row { width: 100%; border: none; border-bottom: 1px solid var(--border); background: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .srv-row.active { background: var(--emerald-soft); }
+    .pill-live { background: var(--emerald-soft); color: var(--emerald); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .pill-demo { background: var(--amber-soft); color: var(--amber-txt); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .cta { width: 100%; border: none; border-radius: 14px; padding: 13px; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #10b981, #059669); cursor: pointer; }
+
+    /* Setups & Stats */
+    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 14px; }
+    .seg-2 button { border: none; background: transparent; border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--muted); }
+    .seg-2 button.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .donut-wrap { width: 152px; height: 152px; margin: 6px auto; border-radius: 999px; background: conic-gradient(#10b981 0deg 355deg, #e2e8f0 355deg 360deg); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .donut-inner { width: 100%; height: 100%; border-radius: 999px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+
+    .act-sheet {
+      width: 100%; max-width: 448px; background: #f8fafc; border-radius: 26px 26px 0 0;
+      padding: 18px 16px 22px; display: flex; flex-direction: column; gap: 14px;
+      max-height: 92vh; overflow-y: auto; border: 1px solid #e2e8f0;
+    }
+    .act-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .act-hdr-left { display: flex; align-items: center; gap: 12px; }
+    .act-key-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: #e0f2fe; color: #0284c7;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; flex-shrink: 0;
+    }
+    .act-title { font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .act-sub { font-size: 13px; color: #64748b; margin-top: 3px; line-height: 1.3; }
+    .act-close {
+      width: 34px; height: 34px; border-radius: 999px; border: none; background: #f1f5f9;
+      color: #475569; font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .acct-banner {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .acct-banner-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .locked-pill {
+      background: #fef3c7; color: #d97706; border: 1px solid #fde68a;
+      font-size: 11px; font-weight: 900; padding: 5px 10px; border-radius: 999px; letter-spacing: 0.04em;
+    }
+    .why-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .why-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; color: #334155; letter-spacing: 0.04em; text-transform: uppercase; }
+    .why-check { color: #10b981; font-size: 14px; }
+    .why-item { display: flex; gap: 11px; align-items: flex-start; }
+    .why-ico {
+      width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+    }
+    .why-t { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .why-d { font-size: 12px; color: #64748b; line-height: 1.38; margin-top: 2px; }
+    .mode-switch {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 6px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .mode-btn {
+      border: none; border-radius: 13px; padding: 11px 10px; font-size: 13px; font-weight: 800;
+      cursor: pointer; background: transparent; color: #475569; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mode-btn.active { background: #e0f2fe; color: #0369a1; }
+    .sec-lbl { font-size: 13px; font-weight: 800; color: #334155; }
+    .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tier-card {
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 12px 8px;
+      text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    }
+    .tier-card.active { border-color: #0ea5a4; background: #f0fdfa; }
+    .tier-tag { font-size: 9px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; min-height: 12px; }
+    .tier-price { font-size: 20px; font-weight: 900; color: #0f172a; }
+    .tier-card.active .tier-price { color: #0d9488; }
+    .tier-name { font-size: 11px; font-weight: 800; color: #334155; }
+    .tier-days { font-size: 11px; color: #64748b; }
+    .pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pm-btn {
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 11px 6px;
+      font-size: 12px; font-weight: 800; color: #334155; cursor: pointer; text-align: center;
+    }
+    .pm-btn.active { border-color: #10b981; background: #ecfdf5; color: #047857; }
+    .send-box {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .send-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .send-title { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .copy-pill {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 10px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .addr-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: #0d9488; word-break: break-all; }
+    .net-txt { font-size: 11px; color: #64748b; }
+    .key-input-row {
+      background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 8px 10px 8px 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .key-input-row input { border: none; outline: none; background: transparent; flex: 1; font-size: 14px; font-weight: 600; color: #0f172a; }
+    .paste-chip {
+      border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1; border-radius: 11px;
+      padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .grad-cta {
+      width: 100%; border: none; border-radius: 16px; padding: 15px; font-size: 15px; font-weight: 900;
+      color: #fff; background: linear-gradient(90deg, #10b981 0%, #0ea5e9 55%, #4f46e5 100%);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 20px rgba(14,165,233,0.22);
+    }
+    .foot-note { font-size: 12px; color: #64748b; text-align: center; }
+
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 999px; z-index: 70; display: none; }
+    nav.bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); z-index: 30; }
+    .bnav-grid { max-width: 448px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0; }
+    .bnav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .bnav-btn.active { color: var(--teal); }
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.55); display: none; align-items: flex-end; justify-content: center; padding: 10px; }
+    .modal-bg.open { display: flex; }
+    .sheet { width: 100%; max-width: 448px; background: #fff; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top" id="topHeader"></header>
+
+    <!-- BOT TAB (First Page) -->
+    <main id="tabBot">
+      <section class="card">
+        <div class="hero-top">
+          <span>&#9889; GRT. 0 Neural Scalper</span>
+          <span id="botSyncMeta">SYNC &middot; --:--:--</span>
+        </div>
+        <!-- Only the circular icon button inside is clickable -->
+        <div class="ring-wrap" id="ringWrap">
+          <div class="ring-inner">
+            <button type="button" class="play-circle" id="playIconBtn" aria-label="Start or Stop Bot">&#9654;</button>
+            <div class="hero-cta" id="heroLabel">START BOT</div>
+            <div class="hero-sub" id="heroSub">Tap the icon to launch AI</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-outline" id="pauseBtn">&#9208; Pause</button>
+          <button type="button" class="btn-outline teal" id="restartBtn">&#8635; Restart</button>
+        </div>
+        <div class="metrics-3">
+          <div class="m-box"><div class="m-lbl">LATENCY</div><div class="m-val" style="color:var(--teal);" id="latencyMetric">14ms</div></div>
+          <div class="m-box"><div class="m-lbl">ACCURACY</div><div class="m-val" style="color:var(--emerald);">98.7%</div></div>
+          <div class="m-box"><div class="m-lbl">MODE</div><div class="m-val" style="color:var(--blue);" id="modeMetric">AUTO</div></div>
+        </div>
+        <div class="warn-strip" id="botWarnStrip">Connect your broker to activate GRT. 0 &rarr;</div>
+      </section>
+
+      <section class="card">
+        <div class="acc-header" id="cfgToggle">
+          <div>
+            <div class="acc-title">&#9881;&#65039; Bot Configuration</div>
+            <div class="acc-sub" id="cfgSummary">XAUUSD.m &middot; 0.01 Lot &middot; 5 Pos &middot; AUTO</div>
+          </div>
+          <span id="cfgChevron">&#9650;</span>
+        </div>
+        <div id="cfgBody" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-lbl">Currency Pair</div>
+          <div class="select-box" id="pairDropdownBtn">
+            <div>
+              <div style="font-weight:800;font-size:14px;" id="pairTitle">XAUUSD.m</div>
+              <div style="font-size:11px;color:var(--muted);" id="pairDesc">Gold vs US Dollar</div>
+            </div>
+            <span>&#8964;</span>
+          </div>
+          <div class="pair-menu hidden" id="pairMenu"></div>
+
+          <div class="field-lbl">Lot Size (Volume)</div>
+          <input type="text" class="txt-input" id="lotInput" value="0.01" />
+          <div class="lot-pills" id="lotPills"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="field-lbl">Max Positions</span>
+            <span style="background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:12px;padding:3px 10px;border-radius:8px;" id="maxPosBadge">5</span>
+          </div>
+          <input type="range" min="1" max="50" value="5" id="maxPosSlider" />
+
+          <div class="field-lbl">Trade Direction</div>
+          <div class="dir-grid">
+            <button type="button" class="dir-btn buy" data-dir="BUY">BUY</button>
+            <button type="button" class="dir-btn sell" data-dir="SELL">SELL</button>
+            <button type="button" class="dir-btn auto active" data-dir="AUTO">AUTO</button>
+          </div>
+
+          <div class="field-lbl">Exit Strategy</div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline teal" id="exitQuickBtn">Quick Scalping</button>
+            <button type="button" class="btn-outline" id="exitCapBtn">Target Cap</button>
+          </div>
+
+          <div class="field-lbl">Target Balance Cap ($)</div>
+          <input type="text" class="txt-input" id="capInput" value="50000" />
+
+          <button type="button" class="save-btn" id="saveCfgBtn">&#10003; Save &amp; Sync Configuration</button>
+        </div>
+      </section>
+
+      <div class="bal-strip">
+        <div><div class="m-lbl">BALANCE</div><div style="font-weight:800;">$0.00</div></div>
+        <div><div class="m-lbl">EQUITY</div><div style="font-weight:800;color:var(--blue);">$0.00</div></div>
+        <div><div class="m-lbl">FLOATING</div><div style="font-weight:800;color:var(--emerald);">+$0.00</div></div>
+        <div><div class="m-lbl">STREAK</div><div style="font-weight:800;">0</div></div>
+      </div>
+
+      <div class="perf-grid">
+        <div class="perf-card"><div class="m-lbl">&#9679; Open Setups</div><div class="perf-num">0</div><div style="font-size:11px;color:var(--emerald);margin-top:4px;">+$0.00</div></div>
+        <div class="perf-card"><div class="m-lbl">&#9679; Closed Setups</div><div class="perf-num">0</div><div style="font-size:11px;color:var(--muted);margin-top:4px;">0W / 0L</div></div>
+        <div class="perf-card"><div class="m-lbl">&#9679; Win Rate</div><div class="perf-num" style="color:var(--emerald);">98.7%</div><div style="font-size:11px;color:var(--muted);margin-top:4px;">PF 0.00</div></div>
+        <div class="perf-card"><div class="m-lbl">&#9679; Net Profit</div><div class="perf-num" style="color:var(--emerald);">+$0.00</div></div>
+      </div>
+
+      <div class="empty-card">
+        <span style="font-size:20px;">&#9889;</span>
+        <div>
+          <div style="font-weight:800;font-size:14px;" id="activeSetupTitle">No Active Setups</div>
+          <div style="font-size:12px;color:var(--muted);" id="activeSetupDesc">Tap the play icon above to activate automated execution</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SETUPS TAB -->
+    <main id="tabSetups" class="hidden">
+      <div class="seg-2">
+        <button type="button" class="active" id="openSetupsTab">Open Setups (0)</button>
+        <button type="button" id="closedSetupsTab">Closed Setups (0)</button>
+      </div>
+      <section class="card">
+        <div style="font-weight:800;font-size:15px;" id="setupsTitle">No Open Setups</div>
+        <div style="font-size:12px;color:var(--muted);" id="setupsDesc">Live setups opened by GRT. 0 appear here in real time.</div>
+      </section>
+    </main>
+
+    <!-- ACCOUNT TAB (All 128 Brokers & Prop Firms) -->
+    <main id="tabAccount" class="hidden">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="step-chip">STEP 01 · Connect Broker</span>
+          <span style="font-size:11px;font-weight:800;color:var(--muted);" id="brokerCountLabel">128 brokers</span>
+        </div>
+        <div class="feat-4" id="featuredRow"></div>
+        <div class="cat-pills" id="catPills"></div>
+        <input type="text" class="txt-input" id="brokerSearch" placeholder="Search 128 brokers, prop firms (FTMO, FundedNext, The5ers)..." />
+        <div class="broker-list" id="brokerList"></div>
+      </section>
+
+      <section class="card">
+        <span class="step-chip">STEP 02 · Trading Platform</span>
+        <div class="os-2" id="osGrid"></div>
+      </section>
+
+      <form class="card" id="connectForm">
+        <span class="step-chip">STEP 03 · MT5 Connection Credentials</span>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="txt-input" id="acctId" placeholder="Broker Account ID (e.g. 1550167750)" />
+          <button type="button" id="pasteBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:0 14px;font-weight:700;cursor:pointer;">Paste</button>
+        </div>
+        <div class="select-box" id="serverToggle">
+          <div>
+            <div style="font-weight:800;font-size:13px;" id="activeServerName">Exness-MT5Real</div>
+            <div style="font-size:11px;color:var(--muted);" id="activeServerBroker">Exness · 15 servers</div>
+          </div>
+          <span class="pill-live" id="activeServerBadge">LIVE</span>
+        </div>
+        <div class="server-list hidden" id="serverList"></div>
+        <button type="submit" class="cta" id="connectBtn">Connect MT5 (Android)</button>
+        <button type="button" class="btn-outline teal" id="acctPayBtn">View Payment Details for Key</button>
+      </form>
+    </main>
+
+    <!-- STATS TAB -->
+    <main id="tabStats" class="hidden">
+      <section class="card">
+        <div class="donut-wrap">
+          <div class="donut-inner">
+            <div style="font-size:24px;font-weight:900;color:var(--emerald);">98.7%</div>
+            <div style="font-size:10px;font-weight:800;color:var(--muted);">WIN RATE</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;">
+          <div style="display:flex;justify-content:space-between;"><span>Winning Setups</span><span style="color:var(--emerald);">0</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Losing Setups</span><span style="color:var(--rose);">0</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Profit Factor</span><span>0.00</span></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ACTIVATION & PAYMENT MODAL (Screenshot Layout) -->
+    <div class="modal-bg" id="actModal">
+      <div class="act-sheet">
+        <div class="act-hdr">
+          <div class="act-hdr-left">
+            <div class="act-key-icon">&#128273;</div>
+            <div>
+              <div class="act-title">Activation Key Required</div>
+              <div class="act-sub">Activate your MT5 execution license to connect</div>
+            </div>
+          </div>
+          <button type="button" id="closeModal" class="act-close">&times;</button>
+        </div>
+
+        <div class="acct-banner">
+          <div class="acct-banner-left">
+            <div class="logo-badge" id="actBrokerBadge" style="background:#facc15;color:#0f172a;">ex</div>
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:900;color:#0f172a;" id="actBrokerLine">Exness &middot; Android MT5</div>
+              <div style="font-size:12px;color:#0284c7;font-weight:700;" id="actServerLine">#1550167750 &middot; Exness-MT5Real</div>
+            </div>
+          </div>
+          <span class="locked-pill" id="actLockBadge">LOCKED</span>
+        </div>
+
+        <div class="why-card">
+          <div class="why-head"><span class="why-check">&#10003;</span><span>WHY AN ACTIVATION KEY IS NEEDED</span></div>
+          <div class="why-item">
+            <div class="why-ico" style="background:#e0f2fe;color:#0284c7;">&#9889;</div>
+            <div>
+              <div class="why-t">Dedicated Low-Latency MT5 Bridge</div>
+              <div class="why-d" id="whyServerDesc">Allocates a private sub-20ms cloud execution node routed directly to Exness-MT5Real for zero-slippage orders.</div>
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-ico" style="background:#d1fae5;color:#059669;">&#128737;</div>
+            <div>
+              <div class="why-t">Account-Locked Cryptographic Security</div>
+              <div class="why-d" id="whyAcctDesc">Cryptographically binds your GRT. 0 license exclusively to Account #1550167750 to prevent unauthorized copying.</div>
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-ico" style="background:#ede9fe;color:#6d28d9;">&#128737;</div>
+            <div>
+              <div class="why-t">24/7 Neural Risk &amp; Drawdown Guard</div>
+              <div class="why-d">Covers live institutional liquidity feeds, volatility shields, and automated high-impact news protection.</div>
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-ico" style="background:#ffedd5;color:#ea580c;">&#127760;</div>
+            <div>
+              <div class="why-t">Verified Multi-Broker Server Access</div>
+              <div class="why-d">Maintains encrypted MT5 protocol gateways and uninterrupted broker routing across 125+ global regulated brokers.</div>
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-ico" style="background:#fce7f3;color:#db2777;">&#127911;</div>
+            <div>
+              <div class="why-t">Live Algorithm Updates &amp; Priority Support</div>
+              <div class="why-d">Unlocks automatic AI strategy recalibrations, version upgrades, and 24/7 execution bridge monitoring.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="tabPayForKey">&#128179; Pay for Key</button>
+          <button type="button" class="mode-btn" id="tabEnterKey">&#128273; Enter Key</button>
+        </div>
+
+        <div id="payKeyPanel" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="sec-lbl">Select Activation License Tier</div>
+          <div class="tier-grid" id="tierGrid"></div>
+
+          <div class="sec-lbl">Payment Method</div>
+          <div class="pm-grid" id="pmGrid"></div>
+
+          <div class="send-box">
+            <div class="send-top">
+              <div class="send-title" id="sendTitle">Send $299 via USDT (TRC20)</div>
+              <button type="button" class="copy-pill" id="copyAddrBtn">&#128203; Copy</button>
+            </div>
+            <div class="addr-txt" id="sendAddr">TLr1kr6VszHtqRx6Qmy7JTNBq7w8YTiGdX</div>
+            <div class="net-txt" id="sendNet">TRC20 network &middot; Zero-fee instant confirmation (~30 sec)</div>
+          </div>
+
+          <button type="button" class="grad-cta" id="confirmPayBtn">&#128179; Confirm $299 Payment</button>
+          <div class="foot-note">Proceed to verify your payment &amp; receive your Activation Key.</div>
+        </div>
+
+        <div id="enterKeyPanel" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="sec-lbl">Enter Your GRT. 0 Activation Key</div>
+          <div class="key-input-row">
+            <span style="color:#0284c7;font-size:15px;">&#128273;</span>
+            <input type="text" id="keyInput" placeholder="Enter Activation Key" />
+            <button type="button" class="paste-chip" id="pasteKeyBtn">&#128203; Paste</button>
+          </div>
+          <button type="button" class="grad-cta" id="verifyBtn">&#10003; Verify Key &amp; Connect MT5</button>
+          <div class="foot-note" id="keyStatusNote">Binding to your selected broker account &amp; MT5 server.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <nav class="bnav">
+      <div class="bnav-grid">
+        <button type="button" class="bnav-btn active" data-tab="Bot"><span>&#10024;</span><span>Bot</span></button>
+        <button type="button" class="bnav-btn" data-tab="Setups"><span>&#9776;</span><span>Setups</span></button>
+        <button type="button" class="bnav-btn" data-tab="Account"><span>&#128179;</span><span>Account</span></button>
+        <button type="button" class="bnav-btn" data-tab="Stats"><span>&#128202;</span><span>Stats</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const BROKERS = [{"id":"exness","name":"Exness","code":"ex","bg":"#facc15","fg":"#0f172a","cat":"Forex","servers":["Exness-MT5Real","Exness-MT5Real2","Exness-MT5Real3","Exness-MT5Real4","Exness-MT5Real5","Exness-MT5Real6","Exness-MT5Real7","Exness-MT5Real8","Exness-MT5Real9","Exness-MT5Real10","Exness-MT5Trial","Exness-MT5Trial2","Exness-MT5Trial3","Exness-MT5Trial4","Exness-MT5Trial5"]},{"id":"justmarkets","name":"JustMarkets","code":"JM","bg":"#1d4ed8","fg":"#fff","cat":"Forex","servers":["JustMarkets-Live","JustMarkets-Live2","JustMarkets-Live3","JustMarkets-Live4","JustMarkets-Live5","JustMarkets-Live6","JustMarkets-Live7","JustMarkets-Demo","JustMarkets-Demo2"]},{"id":"icmarkets","name":"IC Markets","code":".IC","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["ICMarketsSC-MT5","ICMarketsSC-MT5-2","ICMarketsSC-MT5-3","ICMarketsSC-MT5-4","ICMarketsAU-MT5","ICMarketsEU-MT5","ICMarketsIntl-MT5","ICMarketsGlobal-MT5","ICMarketsSC-Demo","ICMarketsSC-Demo02"]},{"id":"xm","name":"XM Global","code":"XM","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["XMGlobal-MT5","XMGlobal-MT5 2","XMGlobal-MT5 3","XMGlobal-MT5 4","XMGlobal-MT5 5","XMGlobal-MT5 6","XMGlobal-MT5 7","XMGlobal-MT5 8","XMGlobal-MT5 9","XMGlobal-MT5 10","XMGlobal-MT5 11","XMGlobal-MT5 12","XMMena-MT5","XMTrading-MT5","XMTrading-MT5 2","XMGlobal-Demo"]},{"id":"pepperstone","name":"Pepperstone","code":"PS","bg":"#1e293b","fg":"#fff","cat":"Forex","servers":["Pepperstone-MT5-Live01","Pepperstone-MT5-Live02","PepperstoneUK-Live","PepperstoneBS-Live","Pepperstone-Demo"]},{"id":"fbs","name":"FBS","code":"FBS","bg":"#16a34a","fg":"#fff","cat":"Forex","servers":["FBS-Real","FBS-Real-2","FBS-Real-3","FBS-Demo"]},{"id":"octafx","name":"OctaFX","code":"O","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["OctaFX-Real","OctaFX-Real2","OctaFX-Real3","OctaFX-Demo"]},{"id":"deriv","name":"Deriv","code":"D","bg":"#e11d48","fg":"#fff","cat":"Forex","servers":["Deriv-Server","Deriv-Server-02","DerivSVG-Server","Deriv-Demo"]},{"id":"hfm","name":"HFM (HotForex)","code":"HFM","bg":"#b91c1c","fg":"#fff","cat":"Forex","servers":["HFMarketsGlobal-Live","HFMarketsGlobal-Live2","HFMarketsGlobal-Live3","HFMarketsGlobal-Demo"]},{"id":"vantagemarkets","name":"Vantage Markets","code":"V","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["VantageInternational-Live","VantageInternational-Live 2","VantageInternational-Live 3","VantageInternational-Demo"]},{"id":"fpmarkets","name":"FP Markets","code":"FP","bg":"#059669","fg":"#fff","cat":"Forex","servers":["FPMarkets-Live","FPMarkets-Live2","FPMarketsLLC-Live","FPMarkets-Demo"]},{"id":"tickmill","name":"Tickmill","code":"TM","bg":"#15803d","fg":"#fff","cat":"Forex","servers":["Tickmill-Live","Tickmill-Live02","Tickmill-Live03","Tickmill-Demo"]},{"id":"avatrade","name":"AvaTrade","code":"AVA","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["Ava-Real 1-MT5","Ava-Real 2-MT5","Ava-Demo 1-MT5"]},{"id":"oanda","name":"OANDA","code":"OA","bg":"#166534","fg":"#fff","cat":"Forex","servers":["OANDA-TMS-MT5","OANDA-Global-Live","OANDA-Demo"]},{"id":"fxpro","name":"FxPro","code":"FxP","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["FxPro-MT5","FxPro-MT5 Live","FxPro-MT5 Demo"]},{"id":"xtb","name":"XTB","code":"XTB","bg":"#111827","fg":"#fff","cat":"Forex","servers":["XTB-Real","XTB-Real2","XTB-Demo"]},{"id":"admirals","name":"Admirals","code":"ADM","bg":"#1e40af","fg":"#fff","cat":"Forex","servers":["AdmiralsSC-Live","AdmiralsGroup-Live","AdmiralsSC-Demo"]},{"id":"roboforex","name":"RoboForex","code":"R","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["RoboForex-Pro","RoboForex-ECN","RoboForex-Demo"]},{"id":"alpari","name":"Alpari","code":"A","bg":"#334155","fg":"#fff","cat":"Forex","servers":["Alpari-MT5","Alpari-MT5-2","Alpari-MT5-Demo"]},{"id":"axi","name":"Axi","code":"axi","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["Axi-US50-Live","Axi-US51-Live","Axi-Demo"]},{"id":"thinkmarkets","name":"ThinkMarkets","code":"TM","bg":"#4f46e5","fg":"#fff","cat":"Forex","servers":["ThinkMarkets-Live","ThinkMarkets-Live2","ThinkMarkets-Demo"]},{"id":"litefinance","name":"LiteFinance","code":"LF","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["LiteFinance-MT5-Live","LiteFinance-MT5-Demo"]},{"id":"instaforex","name":"InstaForex","code":"IF","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["InstaForex-Server","InstaForex-Demo"]},{"id":"fusionmarkets","name":"Fusion Markets","code":"FM","bg":"#0f766e","fg":"#fff","cat":"Forex","servers":["FusionMarkets-Live","FusionMarkets-Demo"]},{"id":"blueberry","name":"Blueberry Markets","code":"BB","bg":"#1d4ed8","fg":"#fff","cat":"Forex","servers":["BlueberryMarkets-Live","BlueberryMarkets-Demo"]},{"id":"blackbull","name":"BlackBull Markets","code":"BBL","bg":"#111827","fg":"#fff","cat":"Forex","servers":["BlackBullMarkets-Live","BlackBullMarkets-Demo"]},{"id":"eightcap","name":"Eightcap","code":"8C","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["Eightcap-Live","Eightcap-Live2","Eightcap-Demo"]},{"id":"gomarkets","name":"GO Markets","code":"GO","bg":"#059669","fg":"#fff","cat":"Forex","servers":["GOMarkets-Live","GOMarkets-Demo"]},{"id":"puprime","name":"PU Prime","code":"PU","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["PUPrime-Live","PUPrime-Live2","PUPrime-Demo"]},{"id":"vtmarkets","name":"VT Markets","code":"VT","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["VTMarkets-Live","VTMarkets-Live2","VTMarkets-Demo"]},{"id":"ig","name":"IG Group","code":"IG","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["IG-LIVE","IG-DEMO"]},{"id":"cmcmarkets","name":"CMC Markets","code":"CMC","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["CMCMarkets-Live","CMCMarkets-Demo"]},{"id":"forexcom","name":"FOREX.com","code":"FX","bg":"#15803d","fg":"#fff","cat":"Forex","servers":["FOREX.com-Live","FOREX.comGlobal-Live","FOREX.com-Demo"]},{"id":"cityindex","name":"City Index","code":"CI","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["CityIndex-Live","CityIndex-Demo"]},{"id":"saxo","name":"Saxo Bank","code":"SX","bg":"#1e3a8a","fg":"#fff","cat":"Forex","servers":["SaxoBank-Live","SaxoBank-Demo"]},{"id":"dukascopy","name":"Dukascopy","code":"DK","bg":"#b91c1c","fg":"#fff","cat":"Forex","servers":["Dukascopy-Live","Dukascopy-Demo"]},{"id":"swissquote","name":"Swissquote","code":"SQ","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["Swissquote-Live","Swissquote-Demo"]},{"id":"atfx","name":"ATFX","code":"AT","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["ATFX-Live","ATFXGM-Live","ATFX-Demo"]},{"id":"multibank","name":"MultiBank Group","code":"MB","bg":"#1d4ed8","fg":"#fff","cat":"Forex","servers":["MultiBank-Real","MEXIntGroup-Real","MultiBank-Demo"]},{"id":"cfi","name":"CFI Financial","code":"CFI","bg":"#b91c1c","fg":"#fff","cat":"Forex","servers":["CFI-Real","CFI6-Real","CFI-Demo"]},{"id":"equiti","name":"Equiti","code":"EQ","bg":"#0f766e","fg":"#fff","cat":"Forex","servers":["Equiti-Live","Equiti-Demo"]},{"id":"lmax","name":"LMAX Global","code":"L","bg":"#ea580c","fg":"#fff","cat":"Forex","servers":["LMAX-LiveUK","LMAX-LiveNY","LMAX-Demo"]},{"id":"darwinex","name":"Darwinex","code":"DW","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["Darwinex-Live","Darwinex-Demo"]},{"id":"hycm","name":"HYCM","code":"HY","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["HYCM-Live","HYCM-Demo"]},{"id":"marketscom","name":"Markets.com","code":"M","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["Markets.com-Live","Markets.com-Demo"]},{"id":"tradecom","name":"Trade.com","code":"T","bg":"#111827","fg":"#fff","cat":"Forex","servers":["Tradecom-Live","Tradecom-Demo"]},{"id":"skilling","name":"Skilling","code":"S","bg":"#4f46e5","fg":"#fff","cat":"Forex","servers":["Skilling-Live","Skilling-Demo"]},{"id":"xs","name":"XS.com","code":"XS","bg":"#059669","fg":"#fff","cat":"Forex","servers":["XSFINTECH-REAL","XSFINTECH-DEMO"]},{"id":"cptmarkets","name":"CPT Markets","code":"CPT","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["CPTMarkets-Live","CPTMarkets-Demo"]},{"id":"kcmtrade","name":"KCM Trade","code":"KCM","bg":"#1e293b","fg":"#fff","cat":"Forex","servers":["KCMTrade-Live","KCMTrade-Demo"]},{"id":"m4markets","name":"M4Markets","code":"M4","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["M4Markets-MT5","M4Markets-Demo"]},{"id":"tradersway","name":"TradersWay","code":"TW","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["TradersWay-Live","TradersWay-Demo"]},{"id":"hankotrade","name":"Hankotrade","code":"H","bg":"#1e293b","fg":"#fff","cat":"Forex","servers":["Hankotrade-Live","Hankotrade-Demo"]},{"id":"plexytrade","name":"PlexyTrade","code":"PX","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["PlexyTrade-Live","PlexyTrade-Demo"]},{"id":"zfx","name":"ZFX (Zeal)","code":"ZFX","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["ZFX-Live01","ZFX-Live02","ZFX-Demo"]},{"id":"valutrades","name":"Valutrades","code":"VT","bg":"#1e3a8a","fg":"#fff","cat":"Forex","servers":["Valutrades-Real","Valutrades-Demo"]},{"id":"spreadex","name":"Spreadex","code":"SP","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["Spreadex-Live","Spreadex-Demo"]},{"id":"keytomarkets","name":"Key to Markets","code":"KTM","bg":"#1e3a8a","fg":"#fff","cat":"Forex","servers":["KeyToMarkets-Server","KeyToMarkets-Demo"]},{"id":"squaredfinancial","name":"SquaredFinancial","code":"SQF","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["SquaredFinancial-Live","SquaredFinancial-Demo"]},{"id":"infinox","name":"INFINOX","code":"INX","bg":"#1e293b","fg":"#fff","cat":"Forex","servers":["INFINOX-Live","INFINOX-Demo"]},{"id":"acy","name":"ACY Securities","code":"ACY","bg":"#1d4ed8","fg":"#fff","cat":"Forex","servers":["ACYSecurities-Live","ACYSecurities-Demo"]},{"id":"moneta","name":"Moneta Markets","code":"MM","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["MonetaMarkets-Live","MonetaMarkets-Demo"]},{"id":"tmgl","name":"TMGM","code":"TMG","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["TMGM-Live","TMGM-Live2","TMGM-Demo"]},{"id":"fxtm","name":"FXTM","code":"FXT","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["FXTM-Live","FXTM-Demo"]},{"id":"nordfx","name":"NordFX","code":"NFX","bg":"#2563eb","fg":"#fff","cat":"Forex","servers":["NordFX-Real","NordFX-Demo"]},{"id":"windsor","name":"Windsor Brokers","code":"WB","bg":"#b91c1c","fg":"#fff","cat":"Forex","servers":["WindsorBrokers-Real","WindsorBrokers-Demo"]},{"id":"superforex","name":"SuperForex","code":"SF","bg":"#16a34a","fg":"#fff","cat":"Forex","servers":["SuperForex-Real","SuperForex-Demo"]},{"id":"fxopen","name":"FXOpen","code":"FXO","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["FXOpen-Live","FXOpen-Demo"]},{"id":"errante","name":"Errante","code":"ERR","bg":"#0d9488","fg":"#fff","cat":"Forex","servers":["Errante-Live","Errante-Demo"]},{"id":"orbex","name":"Orbex","code":"OBX","bg":"#1e3a8a","fg":"#fff","cat":"Forex","servers":["Orbex-Live","Orbex-Demo"]},{"id":"tio","name":"TIOmarkets","code":"TIO","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["TIOmarkets-Live","TIOmarkets-Demo"]},{"id":"gmi","name":"GMI Markets","code":"GMI","bg":"#1d4ed8","fg":"#fff","cat":"Forex","servers":["GMIMarkets-Live","GMIMarkets-Demo"]},{"id":"dooprime","name":"Doo Prime","code":"DP","bg":"#1e293b","fg":"#fff","cat":"Forex","servers":["DooPrime-Live","DooPrime-Demo"]},{"id":"star_trader","name":"STARTRADER","code":"STR","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["STARTRADER-Live","STARTRADER-Demo"]},{"id":"ultimamarkets","name":"Ultima Markets","code":"UM","bg":"#dc2626","fg":"#fff","cat":"Forex","servers":["UltimaMarkets-Live","UltimaMarkets-Demo"]},{"id":"etoro","name":"eToro","code":"eT","bg":"#16a34a","fg":"#fff","cat":"Forex","servers":["eToro-Real","eToro-Demo"]},{"id":"plus500","name":"Plus500","code":"500","bg":"#1e3a8a","fg":"#fff","cat":"Forex","servers":["Plus500-Live","Plus500-Demo"]},{"id":"capitalcom","name":"Capital.com","code":"C","bg":"#0f172a","fg":"#fff","cat":"Forex","servers":["Capital.com-Live","Capital.com-Demo"]},{"id":"trading212","name":"Trading 212","code":"212","bg":"#0284c7","fg":"#fff","cat":"Forex","servers":["Trading212-Live","Trading212-Demo"]},{"id":"fxgt","name":"FXGT.com","code":"GT","bg":"#0d9488","fg":"#fff","cat":"Forex","servers":["FXGT-Live","FXGT-Demo"]},{"id":"ftmo","name":"FTMO","code":"FT","bg":"#0f172a","fg":"#fff","cat":"Prop Firm","servers":["FTMO-Server","FTMO-Server2","FTMO-Server3","FTMO-Server4","FTMO-Demo"]},{"id":"fundednext","name":"FundedNext","code":"FN","bg":"#4f46e5","fg":"#fff","cat":"Prop Firm","servers":["FundedNext-Server","FundedNext-Server 2","FundedNext-Server 3","FundedNext-Demo"]},{"id":"fundingpips","name":"Funding Pips","code":"FP","bg":"#0f172a","fg":"#fff","cat":"Prop Firm","servers":["FundingPips-Real","FundingPips2-Real","FundingPips-Demo"]},{"id":"the5ers","name":"The5ers","code":"5%","bg":"#1e293b","fg":"#fff","cat":"Prop Firm","servers":["FivePercentOnline-Real","FivePercentOnline-Demo"]},{"id":"alpha_capital","name":"Alpha Capital Group","code":"ACG","bg":"#0284c7","fg":"#fff","cat":"Prop Firm","servers":["AlphaCapitalGroup-Live","AlphaCapitalGroup-Demo"]},{"id":"e8markets","name":"E8 Markets","code":"E8","bg":"#111827","fg":"#fff","cat":"Prop Firm","servers":["E8Markets-Live","E8Markets-Demo"]},{"id":"maven","name":"Maven Trading","code":"MVN","bg":"#7c3aed","fg":"#fff","cat":"Prop Firm","servers":["MavenTrading-Live","MavenTrading-Demo"]},{"id":"topstep","name":"Topstep","code":"TS","bg":"#0f172a","fg":"#fff","cat":"Prop Firm","servers":["Topstep-Live","Topstep-Combine"]},{"id":"apex_trader","name":"Apex Trader Funding","code":"APX","bg":"#dc2626","fg":"#fff","cat":"Prop Firm","servers":["ApexTrader-Live","ApexTrader-Eval"]},{"id":"myfundedfx","name":"MyFundedFX","code":"MFX","bg":"#2563eb","fg":"#fff","cat":"Prop Firm","servers":["MyFundedFX-Live","MyFundedFX-Demo"]},{"id":"instantfunding","name":"Instant Funding","code":"IF","bg":"#2563eb","fg":"#fff","cat":"Prop Firm","servers":["InstantFunding-Live","InstantFunding-Demo"]},{"id":"brightfunded","name":"BrightFunded","code":"BF","bg":"#1d4ed8","fg":"#fff","cat":"Prop Firm","servers":["BrightFunded-Server","BrightFunded-Demo"]},{"id":"larkfunding","name":"Lark Funding","code":"LF","bg":"#0284c7","fg":"#fff","cat":"Prop Firm","servers":["LarkFunding-Server","LarkFunding-Demo"]},{"id":"goatfunded","name":"Goat Funded Trader","code":"GFT","bg":"#0f172a","fg":"#fff","cat":"Prop Firm","servers":["GoatFunded-Server","GoatFunded-Demo"]},{"id":"fxify","name":"FXIFY","code":"FXI","bg":"#0d9488","fg":"#fff","cat":"Prop Firm","servers":["FXIFY-Live","FXIFY-Demo"]},{"id":"blueguardian","name":"Blue Guardian","code":"BG","bg":"#1e40af","fg":"#fff","cat":"Prop Firm","servers":["BlueGuardian-Live","BlueGuardian-Demo"]},{"id":"fundedtradingplus","name":"Funded Trading Plus","code":"FTP","bg":"#059669","fg":"#fff","cat":"Prop Firm","servers":["FundedTradingPlus-Live","FundedTradingPlus-Demo"]},{"id":"citytraders","name":"City Traders Imperium","code":"CTI","bg":"#1e293b","fg":"#fff","cat":"Prop Firm","servers":["CTI-Live","CTI-Demo"]},{"id":"audacity","name":"Audacity Capital","code":"AUD","bg":"#0f172a","fg":"#fff","cat":"Prop Firm","servers":["AudacityCapital-Live","AudacityCapital-Demo"]},{"id":"qt_funded","name":"QT Funded","code":"QT","bg":"#4f46e5","fg":"#fff","cat":"Prop Firm","servers":["QTFunded-Server","QTFunded-Demo"]},{"id":"for_traders","name":"For Traders","code":"FTD","bg":"#0284c7","fg":"#fff","cat":"Prop Firm","servers":["ForTraders-Live","ForTraders-Demo"]},{"id":"aquafunded","name":"AquaFunded","code":"AQ","bg":"#0891b2","fg":"#fff","cat":"Prop Firm","servers":["AquaFunded-Live","AquaFunded-Demo"]},{"id":"breakout","name":"Breakout Prop","code":"BRK","bg":"#111827","fg":"#fff","cat":"Prop Firm","servers":["Breakout-Live","Breakout-Demo"]},{"id":"fundingtraders","name":"Funding Traders","code":"FTR","bg":"#2563eb","fg":"#fff","cat":"Prop Firm","servers":["FundingTraders-Live","FundingTraders-Demo"]},{"id":"bingx","name":"BingX","code":"BX","bg":"#1e3a8a","fg":"#fff","cat":"Crypto","servers":["Bingmex-Live","BingX-Live","BingX-MT5","BingX-Demo"]},{"id":"binance","name":"Binance","code":"BNB","bg":"#f59e0b","fg":"#0f172a","cat":"Crypto","servers":["Binance-Futures","Binance-Spot","Binance-Demo"]},{"id":"bybit","name":"Bybit","code":"BYB","bg":"#111827","fg":"#fff","cat":"Crypto","servers":["Bybit-Live","Bybit-MT5","Bybit-Demo"]},{"id":"okx","name":"OKX","code":"OKX","bg":"#0f172a","fg":"#fff","cat":"Crypto","servers":["OKX-Live","OKX-Demo"]},{"id":"bitget","name":"Bitget","code":"BGT","bg":"#0891b2","fg":"#fff","cat":"Crypto","servers":["Bitget-Live","Bitget-Demo"]},{"id":"kucoin","name":"KuCoin","code":"KC","bg":"#059669","fg":"#fff","cat":"Crypto","servers":["KuCoin-Live","KuCoin-Demo"]},{"id":"mexc","name":"MEXC","code":"MX","bg":"#2563eb","fg":"#fff","cat":"Crypto","servers":["MEXC-Live","MEXC-Demo"]},{"id":"gateio","name":"Gate.io","code":"GT","bg":"#0284c7","fg":"#fff","cat":"Crypto","servers":["Gate-Live","Gate-Demo"]},{"id":"cryptocom","name":"Crypto.com","code":"CDC","bg":"#0f172a","fg":"#fff","cat":"Crypto","servers":["CryptoCom-Exchange","CryptoCom-Demo"]},{"id":"deribit","name":"Deribit","code":"DB","bg":"#0d9488","fg":"#fff","cat":"Crypto","servers":["Deribit-Live","Deribit-Testnet"]},{"id":"phemex","name":"Phemex","code":"PHX","bg":"#111827","fg":"#fff","cat":"Crypto","servers":["Phemex-Live","Phemex-Demo"]},{"id":"kraken","name":"Kraken","code":"K","bg":"#581c87","fg":"#fff","cat":"Crypto","servers":["Kraken-Live","Kraken-Pro"]},{"id":"coinbase","name":"Coinbase","code":"CB","bg":"#2563eb","fg":"#fff","cat":"Crypto","servers":["Coinbase-Advanced","Coinbase-Prime"]},{"id":"gmocoin","name":"GMO Coin","code":"GMO","bg":"#0284c7","fg":"#fff","cat":"Crypto","servers":["GMOCoin-Live","GMOCoin-Demo"]},{"id":"htx","name":"HTX (Huobi)","code":"HTX","bg":"#1d4ed8","fg":"#fff","cat":"Crypto","servers":["HTX-Live","HTX-Demo"]},{"id":"bitfinex","name":"Bitfinex","code":"BFX","bg":"#15803d","fg":"#fff","cat":"Crypto","servers":["Bitfinex-Live","Bitfinex-Demo"]},{"id":"bitstamp","name":"Bitstamp","code":"BST","bg":"#16a34a","fg":"#fff","cat":"Crypto","servers":["Bitstamp-Live","Bitstamp-Demo"]},{"id":"schwab","name":"Charles Schwab","code":"SCHW","bg":"#0284c7","fg":"#fff","cat":"Stocks","servers":["Schwab-Live","Schwab-Thinkorswim"]},{"id":"fidelity","name":"Fidelity","code":"FID","bg":"#16a34a","fg":"#fff","cat":"Stocks","servers":["Fidelity-Live","Fidelity-ATP"]},{"id":"webull","name":"Webull","code":"WB","bg":"#0f172a","fg":"#fff","cat":"Stocks","servers":["Webull-Live","Webull-Paper"]},{"id":"robinhood","name":"Robinhood","code":"RH","bg":"#16a34a","fg":"#fff","cat":"Stocks","servers":["Robinhood-Live","Robinhood-Legend"]},{"id":"ibkr","name":"Interactive Brokers","code":"IBKR","bg":"#b91c1c","fg":"#fff","cat":"Stocks","servers":["IBKR-Live","IBKR-Paper"]},{"id":"tastytrade","name":"tastytrade","code":"TT","bg":"#dc2626","fg":"#fff","cat":"Stocks","servers":["tastytrade-Live","tastytrade-Demo"]},{"id":"tradestation","name":"TradeStation","code":"TRD","bg":"#1d4ed8","fg":"#fff","cat":"Stocks","servers":["TradeStation-Live","TradeStation-Sim"]}];
+    const PAIRS = [
+      ["XAUUSD.m", "Gold vs US Dollar"],
+      ["GBPUSD.m", "British Pound vs USD"],
+      ["USDJPY.m", "US Dollar vs Yen"],
+      ["AUDUSD.m", "Australian Dollar vs USD"],
+      ["NZDUSD.m", "New Zealand Dollar vs USD"],
+      ["XAGUSD.m", "Silver vs US Dollar"],
+      ["BTCUSD", "Bitcoin vs US Dollar"],
+      ["US30.m", "Dow Jones 30 Index"],
+      ["US500.m", "S&P 500 Index"],
+      ["USTECH.m", "Nasdaq 100 Index"]
+    ];
+
+    const state = {
+      tab: "Bot",
+      running: false,
+      paused: false,
+      pair: "XAUUSD.m",
+      lot: "0.01",
+      maxPos: 5,
+      dir: "AUTO",
+      exit: "Quick Scalping",
+      cap: "50000",
+      cfgOpen: true,
+      cat: "All",
+      brokerId: "exness",
+      os: "Android",
+      server: "Exness-MT5Real",
+      showServers: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.style.display = "block";
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 1600);
+    }
+    function stampTime() {
+      $("botSyncMeta").textContent = "SYNC · " + new Date().toTimeString().slice(0, 8);
+    }
+    function currentBroker() { return BROKERS.find(b => b.id === state.brokerId) || BROKERS[0]; }
+    function isLive(name) { return !/(demo|trial|paper|sim|testnet|eval|combine)/i.test(name); }
+
+    function renderHeader() {
+      const h = $("topHeader");
+      if (state.tab === "Bot") {
+        h.innerHTML = `<div class="h-title">Bot <span class="pill-ai">GRT. 0</span></div><button type="button" class="pill-sync ${state.running ? 'running' : ''}" id="syncPill">${state.running ? '&#9679; RUNNING' : '&#9679; SYNCING'}</button>`;
+        $("syncPill").onclick = () => { stampTime(); toast("Synced with bridge"); };
+      } else if (state.tab === "Setups") {
+        h.innerHTML = `<div><div class="h-title">Setups</div><div style="font-size:11px;color:var(--muted);">Live Institutional Trade Blotter</div></div>`;
+      } else if (state.tab === "Stats") {
+        h.innerHTML = `<div><div class="h-title">Analytics</div><div style="font-size:11px;color:var(--muted);">GRT. 0 Verified Report</div></div><span class="pill-grade">GRADE A+</span>`;
+      } else {
+        h.innerHTML = `<div><div class="h-title">Account</div><div style="font-size:11px;color:var(--muted);">Broker Terminal &amp; MT5 Bridge</div></div><button type="button" class="pill-connect" id="hdrBtn">CONNECT</button>`;
+        $("hdrBtn").onclick = () => { $("modalMeta").textContent = `${currentBroker().name} · ${state.server}`; openActModal("pay"); };
+      }
+    }
+
+    function renderBot() {
+      const pObj = PAIRS.find(p => p[0] === state.pair) || PAIRS[0];
+      $("pairTitle").textContent = pObj[0];
+      $("pairDesc").textContent = pObj[1];
+      $("lotInput").value = state.lot;
+      $("maxPosBadge").textContent = state.maxPos;
+      $("maxPosSlider").value = state.maxPos;
+      $("capInput").value = state.cap;
+      $("modeMetric").textContent = state.dir;
+      $("cfgSummary").textContent = `${state.pair} · ${state.lot} Lot · ${state.maxPos} Pos · ${state.dir}`;
+
+      const iconBtn = $("playIconBtn");
+      const ring = $("ringWrap");
+      ring.classList.toggle("running", state.running);
+      iconBtn.classList.toggle("running", state.running);
+      if (state.running) {
+        iconBtn.innerHTML = "&#9208;";
+        $("heroLabel").textContent = "BOT RUNNING";
+        $("heroSub").textContent = `Active on ${state.pair}`;
+        $("activeSetupTitle").textContent = "Scanning Liquidity...";
+        $("activeSetupDesc").textContent = `Monitoring ${state.pair} (${state.lot} lot · ${state.dir})`;
+      } else if (state.paused) {
+        iconBtn.innerHTML = "&#9654;";
+        $("heroLabel").textContent = "PAUSED";
+        $("heroSub").textContent = "Tap the icon to resume AI";
+        $("activeSetupTitle").textContent = "Bot Paused";
+        $("activeSetupDesc").textContent = "Tap the play icon or Restart to continue";
+      } else {
+        iconBtn.innerHTML = "&#9654;";
+        $("heroLabel").textContent = "START BOT";
+        $("heroSub").textContent = "Tap the icon to launch AI";
+        $("activeSetupTitle").textContent = "No Active Setups";
+        $("activeSetupDesc").textContent = "Tap the play icon above to activate automated execution";
+      }
+
+      $("pauseBtn").className = "btn-outline" + (state.paused ? " active-amber" : "");
+      $("cfgBody").classList.toggle("hidden", !state.cfgOpen);
+      $("cfgChevron").innerHTML = state.cfgOpen ? "&#9650;" : "&#9660;";
+      $("exitQuickBtn").className = "btn-outline" + (state.exit === "Quick Scalping" ? " teal" : "");
+      $("exitCapBtn").className = "btn-outline" + (state.exit === "Target Cap" ? " teal" : "");
+      document.querySelectorAll(".dir-btn").forEach(b => b.classList.toggle("active", b.dataset.dir === state.dir));
+
+      const lp = $("lotPills"); lp.innerHTML = "";
+      ["0.01", "0.05", "0.10", "0.50", "1.00"].forEach(v => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "lot-pill" + (state.lot === v ? " active" : "");
+        b.textContent = v;
+        b.onclick = () => { state.lot = v; renderBot(); };
+        lp.appendChild(b);
+      });
+
+      const pm = $("pairMenu"); pm.innerHTML = "";
+      PAIRS.forEach(([sym, desc]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pair-item" + (state.pair === sym ? " active" : "");
+        b.innerHTML = `<div><div style="font-weight:800;font-size:13px;">${sym}</div><div style="font-size:11px;color:var(--muted);">${desc}</div></div><span>${state.pair === sym ? "&#10003;" : ""}</span>`;
+        b.onclick = () => { state.pair = sym; pm.classList.add("hidden"); renderBot(); };
+        pm.appendChild(b);
+      });
+      if (state.tab === "Bot") renderHeader();
+    }
+
+    function renderFeatured() {
+      const ids = ["exness", "justmarkets", "icmarkets", "xm"];
+      const el = $("featuredRow"); el.innerHTML = "";
+      ids.forEach(id => {
+        const b = BROKERS.find(x => x.id === id);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "feat-btn" + (state.brokerId === b.id ? " active" : "");
+        btn.innerHTML = `<div class="logo-badge" style="background:${b.bg};color:${b.fg}">${b.code}</div><span>${b.name.split(" ")[0]}</span>`;
+        btn.onclick = () => selectBroker(b.id);
+        el.appendChild(btn);
+      });
+    }
+
+    function renderCats() {
+      const cats = ["All", "Prop Firm", "Forex", "Crypto", "Stocks"];
+      const el = $("catPills"); el.innerHTML = "";
+      cats.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "cat-pill" + (state.cat === c ? " active" : "");
+        const count = c === "All" ? BROKERS.length : BROKERS.filter(b => b.cat === c).length;
+        btn.textContent = `${c} (${count})`;
+        btn.onclick = () => { state.cat = c; renderCats(); renderBrokers(); };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderBrokers() {
+      const q = $("brokerSearch").value.trim().toLowerCase();
+      const filtered = BROKERS.filter(b => {
+        const catOk = state.cat === "All" || b.cat === state.cat;
+        const qOk = !q || b.name.toLowerCase().includes(q) || b.cat.toLowerCase().includes(q) || b.servers.some(s => s.toLowerCase().includes(q));
+        return catOk && qOk;
+      });
+      $("brokerCountLabel").textContent = `${filtered.length} of ${BROKERS.length} brokers`;
+      const el = $("brokerList"); el.innerHTML = "";
+      filtered.forEach(b => {
+        const row = document.createElement("button");
+        row.type = "button"; row.className = "broker-row" + (b.id === state.brokerId ? " active" : "");
+        row.innerHTML = `
+          <div class="b-left">
+            <div class="logo-badge" style="background:${b.bg};color:${b.fg}">${b.code}</div>
+            <div>
+              <div class="b-name">${b.name} <span class="cat-tag">${b.cat}</span></div>
+              <div class="b-meta">${b.servers[0]} · ${b.servers.length} servers</div>
+            </div>
+          </div>
+          ${b.id === state.brokerId ? '<span style="color:var(--blue);font-weight:900;">&#10003;</span>' : ''}
+        `;
+        row.onclick = () => selectBroker(b.id);
+        el.appendChild(row);
+      });
+    }
+
+    function selectBroker(id) {
+      state.brokerId = id;
+      const b = currentBroker();
+      state.server = b.servers[0];
+      state.showServers = false;
+      renderFeatured(); renderBrokers(); renderServer();
+    }
+
+    function renderOS() {
+      const el = $("osGrid"); el.innerHTML = "";
+      ["Windows", "Android", "iOS", "macOS"].forEach(os => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "os-btn" + (state.os === os ? " active" : "");
+        btn.innerHTML = `<span>${os}</span><span>${state.os === os ? "&#10003;" : ""}</span>`;
+        btn.onclick = () => { state.os = os; $("connectBtn").textContent = `Connect MT5 (${os})`; renderOS(); };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderServer() {
+      const b = currentBroker();
+      $("activeServerName").textContent = state.server;
+      $("activeServerBroker").textContent = `${b.name} · ${b.servers.length} servers`;
+      const live = isLive(state.server);
+      $("activeServerBadge").textContent = live ? "LIVE" : "DEMO";
+      $("activeServerBadge").className = live ? "pill-live" : "pill-demo";
+
+      const list = $("serverList");
+      list.classList.toggle("hidden", !state.showServers);
+      if (!state.showServers) return;
+      list.innerHTML = "";
+      b.servers.forEach(s => {
+        const lv = isLive(s);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "srv-row" + (s === state.server ? " active" : "");
+        btn.innerHTML = `<span>${s}</span><span class="${lv ? "pill-live" : "pill-demo"}">${lv ? "LIVE" : "DEMO"}</span>`;
+        btn.onclick = () => { state.server = s; state.showServers = false; renderServer(); };
+        list.appendChild(btn);
+      });
+    }
+
+    // First-page interactive bindings (ONLY the icon button triggers Start/Stop)
+    $("playIconBtn").onclick = () => {
+      state.running = !state.running;
+      state.paused = false;
+      stampTime();
+      renderBot();
+      toast(state.running ? `Bot started on ${state.pair}` : "Bot stopped");
+    };
+    $("pauseBtn").onclick = () => {
+      state.running = false;
+      state.paused = true;
+      stampTime();
+      renderBot();
+      toast("Bot paused");
+    };
+    $("restartBtn").onclick = () => {
+      state.running = true;
+      state.paused = false;
+      stampTime();
+      renderBot();
+      toast("Bot restarted & synced");
+    };
+    $("botWarnStrip").onclick = () => document.querySelector('.bnav-btn[data-tab="Account"]').click();
+    $("cfgToggle").onclick = () => { state.cfgOpen = !state.cfgOpen; renderBot(); };
+    $("pairDropdownBtn").onclick = () => $("pairMenu").classList.toggle("hidden");
+    $("maxPosSlider").oninput = (e) => { state.maxPos = Number(e.target.value); renderBot(); };
+    document.querySelectorAll(".dir-btn").forEach(b => { b.onclick = () => { state.dir = b.dataset.dir; renderBot(); }; });
+    $("exitQuickBtn").onclick = () => { state.exit = "Quick Scalping"; renderBot(); };
+    $("exitCapBtn").onclick = () => { state.exit = "Target Cap"; renderBot(); };
+    $("lotInput").oninput = (e) => { state.lot = e.target.value || "0.01"; renderBot(); };
+    $("capInput").oninput = (e) => { state.cap = e.target.value || "50000"; };
+    $("saveCfgBtn").onclick = () => { stampTime(); toast("Configuration saved & synced"); };
+
+    // Setups tab toggles
+    $("openSetupsTab").onclick = () => {
+      $("openSetupsTab").classList.add("active"); $("closedSetupsTab").classList.remove("active");
+      $("setupsTitle").textContent = "No Open Setups";
+      $("setupsDesc").textContent = "Live setups opened by GRT. 0 appear here in real time.";
+    };
+    $("closedSetupsTab").onclick = () => {
+      $("closedSetupsTab").classList.add("active"); $("openSetupsTab").classList.remove("active");
+      $("setupsTitle").textContent = "No Closed Setups Yet";
+      $("setupsDesc").textContent = "Completed GRT. 0 trades and win-rate results appear here live.";
+    };
+
+    // Account bindings
+    $("brokerSearch").oninput = renderBrokers;
+    $("serverToggle").onclick = () => { state.showServers = !state.showServers; renderServer(); };
+    $("pasteBtn").onclick = () => { $("acctId").value = "1550167750"; toast("Pasted Account ID"); };
+    $("connectForm").onsubmit = (e) => {
+      e.preventDefault();
+      openActModal("pay");
+    };
+    $("closeModal").onclick = () => $("actModal").classList.remove("open");
+
+    const LICENSE_TIERS = [
+      { id: "monthly", price: "$199", num: "$199", label: "Monthly Key", days: "30 Days", tag: "", color: "" },
+      { id: "quarterly", price: "$299", num: "$299", label: "Quarterly Pro", days: "90 Days", tag: "POPULAR", color: "#0ea5a4" },
+      { id: "lifetime", price: "$499", num: "$499", label: "Institutional", days: "Lifetime", tag: "BEST", color: "#d97706" }
+    ];
+    const PAY_OPTS = [
+      { id: "usdt", label: "USDT (TRC20)", addr: "TLr1kr6VszHtqRx6Qmy7JTNBq7w8YTiGdX", net: "TRC20 network · Zero-fee instant confirmation (~30 sec)" },
+      { id: "eth", label: "Ethereum (ETH)", addr: "0x53Cf8a8Ee6003e4b91B350Bd441875b84c0A9283", net: "ERC20 network · Confirmation (~1–2 min)" },
+      { id: "btc", label: "Bitcoin (BTC)", addr: "bc1qmy79hlp3jlw095fhacgtpsflwqfyla4x2gz9vn", net: "Bitcoin mainnet · Confirmation (~10 min)" }
+    ];
+    const actState = { mode: "pay", tierId: "quarterly", pmId: "usdt", paid: false };
+
+    function openActModal(mode) {
+      if (mode) actState.mode = mode;
+      const b = currentBroker();
+      const acct = ($("acctId").value || "1550167750").trim();
+      $("actBrokerBadge").textContent = b.code;
+      $("actBrokerBadge").style.background = b.bg;
+      $("actBrokerBadge").style.color = b.fg;
+      $("actBrokerLine").textContent = `${b.name} · ${state.os} MT5`;
+      $("actServerLine").textContent = `#${acct} · ${state.server}`;
+      $("whyServerDesc").textContent = `Allocates a private sub-20ms cloud execution node routed directly to ${state.server} for zero-slippage orders.`;
+      $("whyAcctDesc").textContent = `Cryptographically binds your GRT. 0 license exclusively to Account #${acct} to prevent unauthorized copying.`;
+      renderActModal();
+      $("actModal").classList.add("open");
+    }
+
+    function renderActModal() {
+      const isPay = actState.mode === "pay";
+      $("tabPayForKey").classList.toggle("active", isPay);
+      $("tabEnterKey").classList.toggle("active", !isPay);
+      $("payKeyPanel").classList.toggle("hidden", !isPay);
+      $("enterKeyPanel").classList.toggle("hidden", isPay);
+
+      const tier = LICENSE_TIERS.find(t => t.id === actState.tierId) || LICENSE_TIERS[1];
+      const pm = PAY_OPTS.find(p => p.id === actState.pmId) || PAY_OPTS[0];
+
+      const tg = $("tierGrid"); tg.innerHTML = "";
+      LICENSE_TIERS.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tier-card" + (t.id === actState.tierId ? " active" : "");
+        btn.innerHTML = `<div class="tier-tag" style="color:${t.color}">${t.tag}</div><div class="tier-price">${t.price}</div><div class="tier-name">${t.label}</div><div class="tier-days">${t.days}</div>`;
+        btn.onclick = () => { actState.tierId = t.id; renderActModal(); };
+        tg.appendChild(btn);
+      });
+
+      const pg = $("pmGrid"); pg.innerHTML = "";
+      PAY_OPTS.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pm-btn" + (p.id === actState.pmId ? " active" : "");
+        btn.textContent = p.label;
+        btn.onclick = () => { actState.pmId = p.id; renderActModal(); };
+        pg.appendChild(btn);
+      });
+
+      $("sendTitle").textContent = `Send ${tier.num} via ${pm.label}`;
+      $("sendAddr").textContent = pm.addr;
+      $("sendNet").textContent = pm.net;
+      $("confirmPayBtn").innerHTML = `&#128179; Confirm ${tier.num} Payment`;
+      $("actLockBadge").textContent = actState.paid ? "PENDING KEY" : "LOCKED";
+    }
+
+    $("tabPayForKey").onclick = () => { actState.mode = "pay"; renderActModal(); };
+    $("tabEnterKey").onclick = () => { actState.mode = "key"; renderActModal(); };
+    $("acctPayBtn").onclick = () => openActModal("pay");
+    $("closeModal").onclick = () => $("actModal").classList.remove("open");
+    $("copyAddrBtn").onclick = () => {
+      const pm = PAY_OPTS.find(p => p.id === actState.pmId) || PAY_OPTS[0];
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pm.addr).catch(() => {});
+      toast("Wallet address copied");
+    };
+    $("confirmPayBtn").onclick = () => {
+      actState.paid = true;
+      actState.mode = "key";
+      $("keyStatusNote").textContent = "Payment submitted. Paste your GRT. 0 Activation Key to verify.";
+      renderActModal();
+      toast("Payment recorded — enter Activation Key");
+    };
+    $("pasteKeyBtn").onclick = () => {
+      $("keyInput").value = "GRT0-MT5-987-PRO";
+      toast("Pasted activation key");
+    };
+    $("verifyBtn").onclick = () => {
+      const k = ($("keyInput").value || "").trim();
+      toast(k ? "Verifying GRT. 0 key (demo)..." : "Enter an Activation Key first");
+    };
+
+    // Bottom navigation
+    document.querySelectorAll(".bnav-btn").forEach(b => {
+      b.onclick = () => {
+        state.tab = b.dataset.tab;
+        document.querySelectorAll(".bnav-btn").forEach(x => x.classList.toggle("active", x === b));
+        ["Bot", "Setups", "Account", "Stats"].forEach(t => $("tab" + t).classList.toggle("hidden", t !== state.tab));
+        renderHeader();
+      };
+    });
+
+    stampTime();
+    renderHeader();
+    renderBot();
+    renderFeatured();
+    renderCats();
+    renderBrokers();
+    renderOS();
+    renderServer();
+  </script>
+</body>
+</html>
