@@ -229,7 +229,7 @@
     }
     .foot-note { font-size: 12px; color: #64748b; text-align: center; }
 
-    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 999px; z-index: 70; display: none; }
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 999px; z-index: 70; display: none; pointer-events: none; }
     nav.bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); z-index: 30; }
     .bnav-grid { max-width: 448px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0; }
     .bnav-btn { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
@@ -237,6 +237,39 @@
     .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.55); display: none; align-items: flex-end; justify-content: center; padding: 10px; }
     .modal-bg.open { display: flex; }
     .sheet { width: 100%; max-width: 448px; background: #fff; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
+
+    /* Settings & Admin Panel */
+    .h-title-btn { border: none; background: transparent; cursor: pointer; padding: 4px 8px 4px 4px; margin-left: -4px; border-radius: 14px; text-align: left; color: var(--text); transition: background 0.15s ease; }
+    .h-title-btn:hover { background: #f1f5f9; }
+    .h-title-btn:active { transform: scale(0.98); }
+    .h-title-ico { width: 26px; height: 26px; border-radius: 9px; background: var(--teal-soft); color: var(--teal); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .h-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+    .sheet-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .sheet-title { font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .sheet-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
+    .settings-stack { display: flex; flex-direction: column; gap: 12px; }
+    .settings-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 16px; padding: 14px; cursor: pointer; transition: background 0.15s ease; }
+    .settings-row:hover { background: #f1f5f9; }
+    .settings-row:active { transform: scale(0.99); }
+    .settings-row-ico { width: 38px; height: 38px; border-radius: 12px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .settings-row-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .settings-row-t { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .settings-row-d { font-size: 12px; color: #64748b; line-height: 1.3; }
+    .settings-chev { color: #94a3b8; font-size: 20px; font-weight: 900; line-height: 1; }
+    .gate-error { font-size: 12px; font-weight: 700; color: #e11d48; background: #ffe4e6; border: 1px solid #fecdd3; border-radius: 10px; padding: 9px 12px; line-height: 1.35; }
+    .adm-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .adm-card-t { font-size: 14px; font-weight: 900; color: #0f172a; }
+    .adm-card-d { font-size: 12px; color: #64748b; line-height: 1.4; margin-top: 2px; }
+    .adm-msg { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 9px 12px; line-height: 1.35; }
+    .adm-msg.ok { color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .adm-msg.err { color: #e11d48; background: #ffe4e6; border: 1px solid #fecdd3; }
+    .adm-addr-list { display: flex; flex-direction: column; gap: 10px; }
+    .adm-addr { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .adm-addr-name { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .adm-addr-net { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.35; }
+    .addr-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: #0d9488; }
+    .adm-lock-btn { width: 100%; border: 1.5px solid #fecdd3; background: #fff1f2; color: #be123c; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .save-btn:disabled, .grad-cta:disabled, .btn-outline:disabled { opacity: 0.6; cursor: default; }
   </style>
 </head>
 <body>
@@ -510,6 +543,68 @@
       </div>
     </div>
 
+    <!-- SETTINGS & ADMIN PANEL -->
+    <div class="modal-bg" id="settingsModal">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="sheet-hdr">
+          <div>
+            <div class="sheet-title" id="settingsTitle">Settings</div>
+            <div class="sheet-sub" id="settingsSub">App preferences &amp; management</div>
+          </div>
+          <button type="button" class="act-close" id="closeSettings" aria-label="Close settings">&times;</button>
+        </div>
+
+        <div class="settings-stack" id="settingsMenuView">
+          <button type="button" class="settings-row" id="openAdminBtn">
+            <span class="settings-row-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="settings-row-txt">
+              <span class="settings-row-t">Admin Panel</span>
+              <span class="settings-row-d">Access code &amp; crypto payment addresses</span>
+            </span>
+            <span class="settings-chev" aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+
+        <form class="settings-stack hidden" id="adminGateView" autocomplete="off">
+          <div>
+            <div class="sec-lbl">Admin Access Code</div>
+            <div class="adm-card-d">Enter the access code to open the admin panel.</div>
+          </div>
+          <input type="password" class="txt-input" id="adminCodeInput" placeholder="Enter admin access code" aria-label="Admin access code" autocomplete="current-password" />
+          <div class="gate-error hidden" id="adminGateError" role="alert"></div>
+          <button type="submit" class="grad-cta" id="adminUnlockBtn">Unlock Admin Panel</button>
+          <button type="button" class="btn-outline" id="adminGateBack">Back to Settings</button>
+        </form>
+
+        <div class="settings-stack hidden" id="adminPanelView">
+          <div class="adm-card">
+            <div>
+              <div class="adm-card-t">Admin Access Code</div>
+              <div class="adm-card-d">Change the code used to unlock this admin panel. It takes effect immediately.</div>
+            </div>
+            <label class="field-lbl" for="newAdminCode">New access code</label>
+            <input type="password" class="txt-input" id="newAdminCode" placeholder="At least 6 characters" autocomplete="new-password" />
+            <label class="field-lbl" for="confirmAdminCode">Confirm new access code</label>
+            <input type="password" class="txt-input" id="confirmAdminCode" placeholder="Repeat new access code" autocomplete="new-password" />
+            <div class="adm-msg hidden" id="codeMsg" role="status"></div>
+            <button type="button" class="save-btn" id="saveAdminCodeBtn">Save New Access Code</button>
+          </div>
+
+          <div class="adm-card">
+            <div>
+              <div class="adm-card-t">Crypto Payment Addresses</div>
+              <div class="adm-card-d">These addresses are shown on the payment screen. Edits go live immediately.</div>
+            </div>
+            <div class="adm-addr-list" id="adminAddrList"></div>
+          </div>
+
+          <button type="button" class="adm-lock-btn" id="adminLockBtn">Lock Admin Panel</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <nav class="bnav">
@@ -569,18 +664,21 @@
       try { return localStorage.getItem("grt0.activation") === "active"; } catch (_) { return false; }
     }
 
+    const GEAR_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+
     function renderHeader() {
       const h = $("topHeader");
+      const gearIco = `<span class="h-title-ico" aria-hidden="true">${GEAR_SVG}</span>`;
       if (state.tab === "Bot") {
-        h.innerHTML = `<div class="h-title">Bot <span class="pill-ai">GRT. 0</span></div><button type="button" class="pill-sync ${state.running ? 'running' : ''}" id="syncPill">${state.running ? '&#9679; RUNNING' : '&#9679; SYNCING'}</button>`;
+        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}Bot <span class="pill-ai">GRT. 0</span></button><button type="button" class="pill-sync ${state.running ? 'running' : ''}" id="syncPill">${state.running ? '&#9679; RUNNING' : '&#9679; SYNCING'}</button>`;
         $("syncPill").onclick = () => { stampTime(); toast("Synced with bridge"); };
       } else if (state.tab === "Setups") {
-        h.innerHTML = `<div><div class="h-title">Setups</div><div style="font-size:11px;color:var(--muted);">Live Institutional Trade Blotter</div></div>`;
+        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}<span><span style="display:block;">Setups</span><span class="h-sub" style="display:block;">Live Institutional Trade Blotter</span></span></button>`;
       } else if (state.tab === "Stats") {
-        h.innerHTML = `<div><div class="h-title">Analytics</div><div style="font-size:11px;color:var(--muted);">GRT. 0 Verified Report</div></div><span class="pill-grade">GRADE A+</span>`;
+        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}<span><span style="display:block;">Analytics</span><span class="h-sub" style="display:block;">GRT. 0 Verified Report</span></span></button><span class="pill-grade">GRADE A+</span>`;
       } else {
-        h.innerHTML = `<div><div class="h-title">Account</div><div style="font-size:11px;color:var(--muted);">Broker Terminal &amp; MT5 Bridge</div></div><button type="button" class="pill-connect" id="hdrBtn">CONNECT</button>`;
-        $("hdrBtn").onclick = () => { $("modalMeta").textContent = `${currentBroker().name} · ${state.server}`; openActModal("pay", "connect"); };
+        h.innerHTML = `<button type="button" class="h-title h-title-btn" data-open-settings aria-label="Open settings">${gearIco}<span><span style="display:block;">Account</span><span class="h-sub" style="display:block;">Broker Terminal &amp; MT5 Bridge</span></span></button><button type="button" class="pill-connect" id="hdrBtn">CONNECT</button>`;
+        $("hdrBtn").onclick = () => openActModal("pay", "connect");
       }
     }
 
@@ -816,7 +914,7 @@
       { id: "quarterly", price: "$299", num: "$299", label: "Quarterly Pro", days: "90 Days", tag: "POPULAR", color: "#0ea5a4" },
       { id: "lifetime", price: "$499", num: "$499", label: "Institutional", days: "Lifetime", tag: "BEST", color: "#d97706" }
     ];
-    const PAY_OPTS = [
+    let PAY_OPTS = [
       { id: "usdt", label: "USDT (TRC20)", addr: "TLr1kr6VszHtqRx6Qmy7JTNBq7w8YTiGdX", net: "TRC20 network · Zero-fee instant confirmation (~30 sec)" },
       { id: "eth", label: "Ethereum (ETH)", addr: "0x53Cf8a8Ee6003e4b91B350Bd441875b84c0A9283", net: "ERC20 network · Confirmation (~1–2 min)" },
       { id: "btc", label: "Bitcoin (BTC)", addr: "bc1qmy79hlp3jlw095fhacgtpsflwqfyla4x2gz9vn", net: "Bitcoin mainnet · Confirmation (~10 min)" }
@@ -923,6 +1021,270 @@
       }
     };
 
+    // Settings panel & admin panel
+    const adminState = { token: null, addresses: [] };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function applyPaymentOptions(options) {
+      if (!Array.isArray(options) || !options.length) return;
+      PAY_OPTS = options.map((o) => ({ id: o.id, label: o.label, addr: o.address, net: o.network }));
+      if (!PAY_OPTS.some((p) => p.id === actState.pmId)) actState.pmId = PAY_OPTS[0].id;
+      renderActModal();
+    }
+
+    async function loadPaymentOptions() {
+      try {
+        const res = await fetch("/api/payment-options", { headers: { Accept: "application/json" } });
+        if (!res.ok) return;
+        const data = await res.json();
+        applyPaymentOptions(data.options);
+      } catch (_) {}
+    }
+
+    function setAdminMsg(el, text, kind) {
+      const base = el.id === "adminGateError" ? "gate-error" : "adm-msg";
+      el.textContent = text || "";
+      el.className = base + (text ? " " + (kind || "") : " hidden");
+    }
+
+    function showSettingsView(view) {
+      $("settingsMenuView").classList.toggle("hidden", view !== "menu");
+      $("adminGateView").classList.toggle("hidden", view !== "gate");
+      $("adminPanelView").classList.toggle("hidden", view !== "admin");
+      $("settingsSub").textContent = view === "admin"
+        ? "Admin Panel · Live configuration"
+        : view === "gate"
+          ? "Admin verification required"
+          : "App preferences & management";
+    }
+
+    async function adminRequest(url, options = {}) {
+      const headers = { Accept: "application/json", ...(options.headers || {}) };
+      if (options.body) headers["Content-Type"] = "application/json";
+      if (adminState.token) headers.Authorization = "Bearer " + adminState.token;
+      const res = await fetch(url, { ...options, headers });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      return { res, data };
+    }
+
+    function adminExpired() {
+      adminState.token = null;
+      adminState.addresses = [];
+      $("adminCodeInput").value = "";
+      setAdminMsg($("adminGateError"), "Admin session expired. Enter the access code again.", "err");
+      showSettingsView("gate");
+      $("adminCodeInput").focus();
+    }
+
+    async function lockAdmin(silent) {
+      const token = adminState.token;
+      adminState.token = null;
+      adminState.addresses = [];
+      $("adminAddrList").innerHTML = "";
+      if (token) {
+        try {
+          await fetch("/api/admin/logout", { method: "POST", headers: { Authorization: "Bearer " + token } });
+        } catch (_) {}
+      }
+      $("adminCodeInput").value = "";
+      setAdminMsg($("adminGateError"), "");
+      if (!silent) {
+        showSettingsView("menu");
+        toast("Admin panel locked");
+      }
+    }
+
+    function openSettings() {
+      $("settingsModal").classList.add("open");
+      showSettingsView("menu");
+      $("closeSettings").focus();
+    }
+
+    function closeSettings() {
+      $("settingsModal").classList.remove("open");
+      if (adminState.token) lockAdmin(true);
+      $("newAdminCode").value = "";
+      $("confirmAdminCode").value = "";
+      $("adminCodeInput").value = "";
+      setAdminMsg($("codeMsg"), "");
+      setAdminMsg($("adminGateError"), "");
+      showSettingsView("menu");
+    }
+
+    async function loadAdminConfig() {
+      const { res, data } = await adminRequest("/api/admin/config");
+      if (res.status === 401) { adminExpired(); return false; }
+      if (!res.ok) throw new Error((data && data.error) || "Could not load admin panel.");
+      adminState.addresses = data.addresses || [];
+      renderAdminAddresses();
+      return true;
+    }
+
+    function renderAdminAddresses() {
+      const list = $("adminAddrList");
+      list.innerHTML = "";
+      if (!adminState.addresses.length) {
+        list.innerHTML = '<div class="adm-card-d">No payment addresses found.</div>';
+        return;
+      }
+      adminState.addresses.forEach((a) => {
+        const card = document.createElement("div");
+        card.className = "adm-addr";
+        card.innerHTML = `
+          <div>
+            <div class="adm-addr-name">${escapeHtml(a.label)}</div>
+            <div class="adm-addr-net">${escapeHtml(a.network)}</div>
+          </div>
+          <input type="text" class="txt-input addr-input" id="addr-${escapeHtml(a.id)}" value="${escapeHtml(a.address)}" spellcheck="false" autocomplete="off" aria-label="${escapeHtml(a.label)} address" />
+          <div class="adm-msg hidden" id="addrmsg-${escapeHtml(a.id)}" role="status"></div>
+          <button type="button" class="save-btn" id="addrsave-${escapeHtml(a.id)}">Save ${escapeHtml(a.label)} Address</button>
+        `;
+        list.appendChild(card);
+        $("addrsave-" + a.id).onclick = () => saveAdminAddress(a.id);
+      });
+    }
+
+    async function saveAdminAddress(id) {
+      const current = adminState.addresses.find((a) => a.id === id);
+      const input = $("addr-" + id);
+      const msg = $("addrmsg-" + id);
+      const btn = $("addrsave-" + id);
+      if (!current || !input || !btn) return;
+      const address = (input.value || "").trim();
+      setAdminMsg(msg, "");
+      if (!address) {
+        setAdminMsg(msg, "Enter a wallet address first.", "err");
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const { res, data } = await adminRequest("/api/admin/addresses/" + encodeURIComponent(id), {
+          method: "PUT",
+          body: JSON.stringify({ address })
+        });
+        if (res.status === 401) { adminExpired(); return; }
+        if (!res.ok) {
+          setAdminMsg(msg, (data && data.error) || "Could not save address.", "err");
+          return;
+        }
+        const saved = data.option;
+        const idx = adminState.addresses.findIndex((a) => a.id === id);
+        if (idx >= 0) adminState.addresses[idx] = saved;
+        input.value = saved.address;
+        applyPaymentOptions(adminState.addresses);
+        setAdminMsg(msg, "Saved. This address is now live on the payment screen.", "ok");
+        toast(saved.label + " address updated");
+      } catch (_) {
+        setAdminMsg(msg, "Network error. Try again.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save " + current.label + " Address";
+      }
+    }
+
+    async function saveAdminCode() {
+      const msg = $("codeMsg");
+      const btn = $("saveAdminCodeBtn");
+      const newCode = ($("newAdminCode").value || "").trim();
+      const confirmCode = ($("confirmAdminCode").value || "").trim();
+      setAdminMsg(msg, "");
+      if (newCode.length < 6) {
+        setAdminMsg(msg, "Access code must be at least 6 characters.", "err");
+        $("newAdminCode").focus();
+        return;
+      }
+      if (newCode !== confirmCode) {
+        setAdminMsg(msg, "The two codes do not match.", "err");
+        $("confirmAdminCode").focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const { res, data } = await adminRequest("/api/admin/code", {
+          method: "PUT",
+          body: JSON.stringify({ newCode })
+        });
+        if (res.status === 401) { adminExpired(); return; }
+        if (!res.ok) {
+          setAdminMsg(msg, (data && data.error) || "Could not save access code.", "err");
+          return;
+        }
+        $("newAdminCode").value = "";
+        $("confirmAdminCode").value = "";
+        setAdminMsg(msg, "Access code saved. Use the new code the next time you open the admin panel.", "ok");
+        toast("Admin access code updated");
+      } catch (_) {
+        setAdminMsg(msg, "Network error. Try again.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save New Access Code";
+      }
+    }
+
+    $("topHeader").addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-settings]")) openSettings();
+    });
+    $("closeSettings").onclick = closeSettings;
+    $("settingsModal").addEventListener("click", (e) => {
+      if (e.target === $("settingsModal")) closeSettings();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("settingsModal").classList.contains("open")) closeSettings();
+    });
+    $("openAdminBtn").onclick = () => {
+      $("adminCodeInput").value = "";
+      setAdminMsg($("adminGateError"), "");
+      showSettingsView("gate");
+      $("adminCodeInput").focus();
+    };
+    $("adminGateBack").onclick = () => {
+      setAdminMsg($("adminGateError"), "");
+      showSettingsView("menu");
+    };
+    $("adminGateView").onsubmit = async (e) => {
+      e.preventDefault();
+      const code = $("adminCodeInput").value;
+      if (!code.trim()) {
+        setAdminMsg($("adminGateError"), "Enter the admin access code.", "err");
+        $("adminCodeInput").focus();
+        return;
+      }
+      const btn = $("adminUnlockBtn");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+      try {
+        const { res, data } = await adminRequest("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ code })
+        });
+        if (!res.ok) {
+          setAdminMsg($("adminGateError"), (data && data.error) || "Could not unlock admin panel.", "err");
+          return;
+        }
+        adminState.token = data.token;
+        setAdminMsg($("adminGateError"), "");
+        const loaded = await loadAdminConfig();
+        if (loaded) {
+          showSettingsView("admin");
+          toast("Admin panel unlocked");
+        }
+      } catch (_) {
+        setAdminMsg($("adminGateError"), "Network error. Try again.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin Panel";
+      }
+    };
+    $("saveAdminCodeBtn").onclick = saveAdminCode;
+    $("adminLockBtn").onclick = () => lockAdmin(false);
+
     // Bottom navigation
     document.querySelectorAll(".bnav-btn").forEach(b => {
       b.onclick = () => {
@@ -941,6 +1303,7 @@
     renderBrokers();
     renderOS();
     renderServer();
+    loadPaymentOptions();
   </script>
 </body>
 </html>
