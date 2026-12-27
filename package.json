@@ -5,12 +5,13 @@
   "description": "GRT.0 trading dashboard with an Express backend",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node --env-file-if-exists=.env.development.local server.js",
+    "dev": "node --env-file-if-exists=.env.development.local --watch server.js",
     "test": "node --test"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   },
   "engines": {
     "node": ">=18"
