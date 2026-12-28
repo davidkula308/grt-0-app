@@ -22,7 +22,7 @@ if (pool) {
   pool.on("error", (err) => console.error("Postgres pool error:", err.message));
 }
 
-const SESSION_TTL_SECONDS = 60 * 60 * 2;
+const SESSION_TTL_SECONDS = 60 * 60 * 12;
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 8;
 const loginAttempts = new Map();
