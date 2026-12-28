@@ -42,7 +42,7 @@ javac -source 8 -target 8 -Xlint:-options \
 
 d8 --release --min-api 24 --lib "$ANDROID_JAR" \
   --output "$BUILD_DIR/dex" \
-  "$BUILD_DIR/classes/app/grt0/bot/MainActivity.class"
+  "$BUILD_DIR"/classes/app/grt0/bot/*.class
 
 (cd "$BUILD_DIR/dex" && zip -q "$BUILD_DIR/base.apk" classes.dex)
 
