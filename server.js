@@ -1,7 +1,9 @@
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { Pool } = require("pg");
+const { buildSignedApk, sanitizeLabel } = require("./lib/android-apk");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -247,6 +249,98 @@ app.put(
       [address, id]
     );
     res.json({ option: rows[0] });
+  })
+);
+
+let apkTemplateCache = null;
+let signingMaterialCache = null;
+let builtApkCache = { label: null, apk: null };
+
+async function readApkTemplate() {
+  if (apkTemplateCache) return apkTemplateCache;
+  try {
+    apkTemplateCache = fs.readFileSync(path.join(__dirname, "public", "downloads", "grt0-android.apk"));
+    return apkTemplateCache;
+  } catch (err) {
+    if (!process.env.VERCEL_URL) throw err;
+    // Serverless bundles normally include the file; if not, read the deployed copy.
+    const response = await fetch(`https://${process.env.VERCEL_URL}/downloads/grt0-android.apk`);
+    if (!response.ok) throw err;
+    apkTemplateCache = Buffer.from(await response.arrayBuffer());
+    return apkTemplateCache;
+  }
+}
+
+async function readSigningMaterial() {
+  if (!signingMaterialCache) {
+    const { rows } = await pool.query("SELECT private_key_pem, certificate_der FROM app_signing WHERE id = 1");
+    if (!rows.length) throw new Error("Android signing key is not configured.");
+    signingMaterialCache = {
+      privateKeyPem: rows[0].private_key_pem,
+      certificateDer: Buffer.from(rows[0].certificate_der, "base64"),
+    };
+  }
+  return signingMaterialCache;
+}
+
+async function currentAppName() {
+  if (!pool) return DEFAULT_APP_NAME;
+  try {
+    const { rows } = await pool.query("SELECT app_name FROM admin_settings WHERE id = 1");
+    return rows.length ? rows[0].app_name : DEFAULT_APP_NAME;
+  } catch (err) {
+    console.error("App name lookup error:", err.message);
+    return DEFAULT_APP_NAME;
+  }
+}
+
+function apkFileName(appName) {
+  const slug = sanitizeLabel(appName).replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `${slug || "Bot"}.apk`;
+}
+
+async function signedApkFor(appName) {
+  const label = sanitizeLabel(appName);
+  if (builtApkCache.label === label && builtApkCache.apk) return builtApkCache.apk;
+  const signing = await readSigningMaterial();
+  const { apk } = buildSignedApk({
+    templateApk: await readApkTemplate(),
+    appName: label,
+    privateKeyPem: signing.privateKeyPem,
+    certificateDer: signing.certificateDer,
+  });
+  builtApkCache = { label, apk };
+  return apk;
+}
+
+app.get(
+  "/api/android-app.apk",
+  asyncRoute(async (req, res) => {
+    const appName = await currentAppName();
+    res.setHeader("Content-Type", "application/vnd.android.package-archive");
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const apk = await signedApkFor(appName);
+      const fileName = apkFileName(appName);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${fileName}"; filename*=UTF-8''${encodeURIComponent(sanitizeLabel(appName) + ".apk")}`
+      );
+      res.setHeader("Content-Length", apk.length);
+      res.end(apk);
+    } catch (err) {
+      console.error("Android APK build error:", err.message);
+      try {
+        const template = await readApkTemplate();
+        res.setHeader("Content-Disposition", 'attachment; filename="Bot.apk"');
+        res.setHeader("Content-Length", template.length);
+        res.end(template);
+      } catch (templateError) {
+        console.error("Android APK template error:", templateError.message);
+        res.removeHeader("Content-Type");
+        res.status(503).json({ error: "Android app download is temporarily unavailable." });
+      }
+    }
   })
 );
 

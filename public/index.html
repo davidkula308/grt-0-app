@@ -584,7 +584,7 @@
           <div class="adm-card">
             <div>
               <div class="adm-card-t">Application Name</div>
-              <div class="adm-card-d">Shown as the main heading of the first screen. It can be anything, including a custom name instead of &ldquo;Bot&rdquo;.</div>
+              <div class="adm-card-d">Shown as the main heading of the first screen and as the name of the downloaded Android app. It can be anything, including a custom name instead of &ldquo;Bot&rdquo;.</div>
             </div>
             <label class="field-lbl" for="appNameInput">App name</label>
             <input type="text" class="txt-input" id="appNameInput" placeholder="Bot" maxlength="40" autocomplete="off" spellcheck="false" />
@@ -681,7 +681,7 @@
     const GEAR_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
     const DOWNLOAD_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/></svg>';
-    const APK_URL = "/downloads/grt0-android.apk";
+    const APK_URL = "/api/android-app.apk";
 
     function renderHeader() {
       const h = $("topHeader");
@@ -1354,7 +1354,7 @@
         }
         input.value = data.appName;
         applyAppName(data.appName);
-        setAdminMsg(msg, "Saved. The first screen heading now shows \u201c" + data.appName + "\u201d.", "ok");
+        setAdminMsg(msg, "Saved. The heading and the downloaded Android app now use \u201c" + data.appName + "\u201d.", "ok");
         toast("Application name updated");
       } catch (_) {
         setAdminMsg(msg, "Network error. Try again.", "err");
